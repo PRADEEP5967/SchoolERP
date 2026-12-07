@@ -1,0 +1,65 @@
+
+{
+  "subjects": [
+    {
+      "id": 1,
+      "subjectCode": "MATH-05",
+      "subjectName": "Mathematics",
+      "description": "Basic mathematics and problem solving",
+      "className": "Class 5",
+      "section": "A",
+      "teacherId": 1,
+      "subjectType": "Compulsory",
+      "weeklyPeriods": 6,
+      "status": "Active"
+    },
+    {
+      "id": 2,
+      "subjectCode": "ENG-05",
+      "subjectName": "English",
+      "description": "English language and literature",
+      "className": "Class 5",
+      "section": "A",
+      "teacherId": 2,
+      "subjectType": "Compulsory",
+      "weeklyPeriods": 5,
+      "status": "Active"
+    },
+    {
+      "id": 3,
+      "subjectCode": "SCI-05",
+      "subjectName": "Science",
+      "description": "Introduction to science",
+      "className": "Class 5",
+      "section": "A",
+      "teacherId": 3,
+      "subjectType": "Compulsory",
+      "weeklyPeriods": 5,
+      "status": "Active"
+    },
+    {
+      "id": 4,
+      "subjectCode": "COMP-05",
+      "subjectName": "Computer Science",
+      "description": "Computer fundamentals",
+      "className": "Class 5",
+      "section": "A",
+      "teacherId": 4,
+      "subjectType": "Optional",
+      "weeklyPeriods": 2,
+      "status": "Active"
+    },
+    {
+      "id": 5,
+      "subjectCode": "MATH-06",
+      "subjectName": "Mathematics",
+      "description": "Mathematics for Class 6",
+      "className": "Class 6",
+      "section": "A",
+      "teacherId": 1,
+      "subjectType": "Compulsory",
+      "weeklyPeriods": 6,
+      "status": "Active"
+    }
+  ]
+}

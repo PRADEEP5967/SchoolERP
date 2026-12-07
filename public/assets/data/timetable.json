@@ -1,0 +1,59 @@
+{
+  "timetable": [
+    {
+      "id": 1,
+      "className": "Class 5",
+      "section": "A",
+      "day": "Monday",
+      "subject": "Mathematics",
+      "teacherName": "Anjali Sharma",
+      "roomNumber": "Room 101",
+      "startTime": "09:00",
+      "endTime": "09:45"
+    },
+    {
+      "id": 2,
+      "className": "Class 5",
+      "section": "A",
+      "day": "Monday",
+      "subject": "English",
+      "teacherName": "Rahul Verma",
+      "roomNumber": "Room 101",
+      "startTime": "09:45",
+      "endTime": "10:30"
+    },
+    {
+      "id": 3,
+      "className": "Class 5",
+      "section": "A",
+      "day": "Tuesday",
+      "subject": "Science",
+      "teacherName": "Priya Singh",
+      "roomNumber": "Room 101",
+      "startTime": "09:00",
+      "endTime": "09:45"
+    },
+    {
+      "id": 4,
+      "className": "Class 6",
+      "section": "A",
+      "day": "Monday",
+      "subject": "Science",
+      "teacherName": "Priya Singh",
+      "roomNumber": "Room 102",
+      "startTime": "09:00",
+      "endTime": "09:45"
+    },
+    {
+      "id": 5,
+      "className": "Class 5",
+      "section": "A",
+      "day": "Wednesday",
+      "subject": "Hindi",
+      "teacherName": "Amit Kumar",
+      "roomNumber": "Room 101",
+      "startTime": "09:00",
+      "endTime": "09:45"
+    }
+  ]
+}

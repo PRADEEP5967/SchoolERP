@@ -1,0 +1,393 @@
+
+@if (isLoading) {
+  <div class="state-container">
+    <mat-icon>hourglass_top</mat-icon>
+    <h3>Loading fee records...</h3>
+  </div>
+} @else if (errorMessage && !fees.length && !students.length) {
+  <div class="state-container error">
+    <mat-icon>error_outline</mat-icon>
+    <h3>Unable to load fee data</h3>
+    <p>{{ errorMessage }}</p>
+    <button mat-flat-button color="primary" (click)="retry()">
+      Try Again
+    </button>
+  </div>
+} @else {
+  <main class="fees-page">
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">FINANCE MANAGEMENT</span>
+        <h1>Fees Management</h1>
+        <p>Manage student fees, collections, and outstanding balances.</p>
+      </div>
+
+      <button mat-flat-button color="primary" (click)="openAddFee()">
+        <mat-icon>add</mat-icon>
+        Assign Fee
+      </button>
+    </header>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-icon purple"><mat-icon>account_balance_wallet</mat-icon></div>
+        <div>
+          <span>Total Fees</span>
+          <strong>{{ totalFees | currency:'INR':'symbol':'1.0-0' }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon green"><mat-icon>payments</mat-icon></div>
+        <div>
+          <span>Total Collected</span>
+          <strong>{{ totalCollected | currency:'INR':'symbol':'1.0-0' }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon orange"><mat-icon>pending_actions</mat-icon></div>
+        <div>
+          <span>Outstanding</span>
+          <strong>{{ totalOutstanding | currency:'INR':'symbol':'1.0-0' }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon blue"><mat-icon>receipt_long</mat-icon></div>
+        <div>
+          <span>Fee Records</span>
+          <strong>{{ fees.length }}</strong>
+        </div>
+      </article>
+    </section>
+
+    <section class="status-summary">
+      <div><span class="dot paid-dot"></span> Paid: <strong>{{ paidCount }}</strong></div>
+      <div><span class="dot pending-dot"></span> Pending: <strong>{{ pendingCount }}</strong></div>
+      <div><span class="dot overdue-dot"></span> Overdue: <strong>{{ overdueCount }}</strong></div>
+    </section>
+
+    @if (successMessage) {
+      <div class="message success">
+        <mat-icon>check_circle</mat-icon>
+        {{ successMessage }}
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="message error-message">
+        <mat-icon>error_outline</mat-icon>
+        {{ errorMessage }}
+        <button type="button" mat-button (click)="retry()">
+          Try Again
+        </button>
+      </div>
+    }
+
+    <section class="content-card">
+      <div class="section-heading">
+        <div>
+          <h2>Student Fee Records</h2>
+          <p>View assigned fees and collect outstanding payments.</p>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="search-box">
+          <mat-icon>search</mat-icon>
+          <input
+            [(ngModel)]="searchTerm"
+            placeholder="Search student or fee type..."
+          />
+        </div>
+
+        <select [(ngModel)]="statusFilter">
+          <option value="All">All statuses</option>
+          <option value="Paid">Paid</option>
+          <option value="Pending">Pending</option>
+          <option value="Overdue">Overdue</option>
+        </select>
+      </div>
+
+      @if (filteredFees.length === 0) {
+        <div class="empty-state">
+          <mat-icon>receipt_long</mat-icon>
+          <h3>No fee records found</h3>
+          <p>Assign a fee to a student to get started.</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>STUDENT</th>
+                <th>FEE TYPE</th>
+                <th>ACADEMIC YEAR</th>
+                <th>TOTAL</th>
+                <th>PAID</th>
+                <th>BALANCE</th>
+                <th>DUE DATE</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fee of filteredFees; track fee.id) {
+                <tr>
+                  <td>
+                    <strong>{{ getStudentName(fee.studentId) }}</strong>
+                    <small>
+                      {{ getStudent(fee.studentId)?.admissionNumber || 'N/A' }}
+                    </small>
+                  </td>
+                  <td>{{ fee.feeType }}</td>
+                  <td>{{ fee.academicYear }}</td>
+                  <td>{{ fee.totalAmount | currency:'INR':'symbol':'1.0-0' }}</td>
+                  <td class="amount-paid">
+                    {{ fee.paidAmount | currency:'INR':'symbol':'1.0-0' }}
+                  </td>
+                  <td class="amount-due">
+                    {{ getBalance(fee) | currency:'INR':'symbol':'1.0-0' }}
+                  </td>
+                  <td>{{ fee.dueDate | date:'dd MMM yyyy' }}</td>
+                  <td>
+                    <span class="status" [class]="getStatus(fee).toLowerCase()">
+                      {{ getStatus(fee) }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="actions">
+                      @if (getBalance(fee) > 0) {
+                        <button title="Collect payment"
+                          (click)="openPayment(fee)">
+                          <mat-icon>payments</mat-icon>
+                        </button>
+                      }
+                      <button title="Payment history"
+                        (click)="openHistory(fee)">
+                        <mat-icon>history</mat-icon>
+                      </button>
+                      @if (fee.paidAmount === 0) {
+                        <button title="Delete fee" class="danger"
+                          (click)="deleteFee(fee)">
+                          <mat-icon>delete_outline</mat-icon>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </main>
+}
+
+@if (showFeeForm) {
+  <div class="modal-backdrop" (click)="closeModals()">
+    <section class="form-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>Assign Student Fee</h2>
+          <p>Create a new fee record.</p>
+        </div>
+        <button class="close-btn" (click)="closeModals()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form #feeNgForm="ngForm" (ngSubmit)="saveFee()">
+        <div class="form-grid">
+          <label class="full">
+            Select Student *
+            <select name="studentId" [(ngModel)]="feeForm.studentId" required>
+              <option [ngValue]="0" disabled>Select student</option>
+              @for (student of students; track student.id) {
+                <option [ngValue]="student.id">
+                  {{ student.firstName }} {{ student.lastName }}
+                  ({{ student.admissionNumber }})
+                </option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Fee Type *
+            <select name="feeType" [(ngModel)]="feeForm.feeType" required>
+              @for (type of feeTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Academic Year *
+            <input name="academicYear"
+              [(ngModel)]="feeForm.academicYear" required
+              placeholder="2026-2027" />
+          </label>
+
+          <label>
+            Total Amount (₹) *
+            <input type="number" name="totalAmount"
+              [(ngModel)]="feeForm.totalAmount" min="1" required />
+          </label>
+
+          <label>
+            Due Date *
+            <input type="date" name="dueDate"
+              [(ngModel)]="feeForm.dueDate" required />
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" mat-button (click)="closeModals()">Cancel</button>
+          <button type="submit" mat-flat-button color="primary">
+            Assign Fee
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (showPaymentForm && selectedFee) {
+  <div class="modal-backdrop" (click)="closeModals()">
+    <section class="form-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>Collect Payment</h2>
+          <p>{{ getStudentName(selectedFee.studentId) }}</p>
+        </div>
+        <button class="close-btn" (click)="closeModals()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="payment-summary">
+        <div>
+          <span>Total Fee</span>
+          <strong>{{ selectedFee.totalAmount | currency:'INR':'symbol':'1.0-0' }}</strong>
+        </div>
+        <div>
+          <span>Already Paid</span>
+          <strong>{{ selectedFee.paidAmount | currency:'INR':'symbol':'1.0-0' }}</strong>
+        </div>
+        <div>
+          <span>Outstanding</span>
+          <strong>{{ getBalance(selectedFee) | currency:'INR':'symbol':'1.0-0' }}</strong>
+        </div>
+      </div>
+
+      <form (ngSubmit)="savePayment()">
+        <div class="form-grid">
+          <label>
+            Payment Amount (₹) *
+            <input type="number" name="amount"
+              [(ngModel)]="paymentForm.amount"
+              min="1" [max]="getBalance(selectedFee)" required />
+          </label>
+
+          <label>
+            Payment Date *
+            <input type="date" name="paymentDate"
+              [(ngModel)]="paymentForm.paymentDate" required />
+          </label>
+
+          <label>
+            Payment Method *
+            <select name="paymentMethod"
+              [(ngModel)]="paymentForm.paymentMethod">
+              @for (method of paymentMethods; track method) {
+                <option [value]="method">{{ method }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Transaction ID
+            <input name="transactionId"
+              [(ngModel)]="paymentForm.transactionId"
+              placeholder="Optional reference" />
+          </label>
+
+          <label class="full">
+            Remarks
+            <input name="remarks" [(ngModel)]="paymentForm.remarks"
+              placeholder="Optional payment notes" />
+          </label>
+        </div>
+
+        @if (errorMessage) {
+          <p class="form-error">{{ errorMessage }}</p>
+        }
+
+        <div class="modal-actions">
+          <button type="button" mat-button (click)="closeModals()">Cancel</button>
+          <button type="submit" mat-flat-button color="primary">
+            Save Payment
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (showHistory && selectedFee) {
+  <div class="modal-backdrop" (click)="closeModals()">
+    <section class="form-modal history-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>Payment History</h2>
+          <p>{{ getStudentName(selectedFee.studentId) }} · {{ selectedFee.feeType }}</p>
+        </div>
+        <button class="close-btn" (click)="closeModals()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="history-total">
+        Total paid:
+        <strong>{{ selectedFee.paidAmount | currency:'INR':'symbol':'1.0-0' }}</strong>
+      </div>
+
+      @if (selectedPayments.length === 0) {
+        <div class="empty-state">
+          <mat-icon>history</mat-icon>
+          <h3>No payments recorded</h3>
+          <p>Payment history will appear here after collection.</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>DATE</th>
+                <th>AMOUNT</th>
+                <th>METHOD</th>
+                <th>TRANSACTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (payment of selectedPayments; track payment.id) {
+                <tr>
+                  <td>{{ payment.paymentDate | date:'dd MMM yyyy' }}</td>
+                  <td>{{ payment.amount | currency:'INR':'symbol':'1.0-0' }}</td>
+                  <td>{{ payment.paymentMethod }}</td>
+                  <td>{{ payment.transactionId || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <div class="modal-actions">
+        <button mat-button (click)="closeModals()">Close</button>
+      </div>
+    </section>
+  </div>
+}

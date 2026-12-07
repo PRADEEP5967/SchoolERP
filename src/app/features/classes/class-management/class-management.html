@@ -1,0 +1,285 @@
+<div class="class-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Class Management</h1>
+      <p>Manage classes, sections and class teachers.</p>
+    </div>
+
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="openAddForm()">
+
+      <mat-icon>add</mat-icon>
+      Add New Class
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">
+        <mat-icon>school</mat-icon>
+      </div>
+      <div>
+        <span>Total Classes</span>
+        <h2>{{ totalClasses }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div>
+        <span>Active Classes</span>
+        <h2>{{ activeClasses }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon purple">
+        <mat-icon>view_module</mat-icon>
+      </div>
+      <div>
+        <span>Total Sections</span>
+        <h2>{{ totalSections }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Add/Edit Form -->
+  @if (isFormVisible) {
+    <div class="form-card">
+
+      <div class="form-header">
+        <div>
+          <h2>{{ isEditMode ? 'Edit Class' : 'Add New Class' }}</h2>
+          <p>Enter class and section information.</p>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="closeForm()"
+          aria-label="Close form">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="classForm" (ngSubmit)="saveClass()">
+
+        <div class="form-grid">
+
+          <div class="form-field">
+            <label>Class Name *</label>
+            <input
+              type="text"
+              formControlName="className"
+              placeholder="Example: Class 6">
+
+            @if (classForm.controls.className.touched &&
+                 classForm.controls.className.invalid) {
+              <small>Enter a valid class name (minimum 2 characters).</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label>Class Teacher *</label>
+            <input
+              type="text"
+              formControlName="classTeacher"
+              placeholder="Enter teacher name">
+
+            @if (classForm.controls.classTeacher.touched &&
+                 classForm.controls.classTeacher.invalid) {
+              <small>Class teacher is required.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label>Student Capacity *</label>
+            <input
+              type="number"
+              formControlName="capacity"
+              min="1"
+              max="200"
+              placeholder="40">
+
+            @if (classForm.controls.capacity.touched &&
+                 classForm.controls.capacity.invalid) {
+              <small>Capacity must be between 1 and 200.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label>Sections *</label>
+            <input
+              type="text"
+              formControlName="sections"
+              placeholder="A, B, C">
+
+            <small>Enter section names separated by commas.</small>
+          </div>
+
+          <div class="form-field">
+            <label>Status *</label>
+            <select formControlName="status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeForm()">
+            Cancel
+          </button>
+
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit">
+            <mat-icon>save</mat-icon>
+            {{ isEditMode ? 'Update Class' : 'Save Class' }}
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (isLoading) {
+    <div class="state-card">
+      <mat-icon>hourglass_top</mat-icon>
+      <p>Loading classes...</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @else if (errorMessage) {
+    <div class="state-card error">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadClasses()">Retry</button>
+    </div>
+  }
+
+  <!-- Class List -->
+  @else {
+    <div class="class-section">
+
+      <div class="section-header">
+        <div>
+          <h2>All Classes</h2>
+          <p>View and manage your school classes.</p>
+        </div>
+
+        <span class="class-count">
+          {{ classes.length }} Classes
+        </span>
+      </div>
+
+      @if (classes.length > 0) {
+
+        <div class="class-grid">
+
+          @for (item of classes; track item.id) {
+
+            <div class="class-card">
+
+              <div class="class-card-header">
+                <div class="class-icon">
+                  <mat-icon>menu_book</mat-icon>
+                </div>
+
+                <span
+                  class="status"
+                  [class.inactive]="item.status === 'Inactive'">
+                  {{ item.status }}
+                </span>
+              </div>
+
+              <h3>{{ item.className }}</h3>
+
+              <div class="teacher-info">
+                <mat-icon>person</mat-icon>
+                <span>{{ item.classTeacher }}</span>
+              </div>
+
+              <div class="class-meta">
+                <div>
+                  <mat-icon>groups</mat-icon>
+                  <span>Capacity: {{ item.capacity }}</span>
+                </div>
+                <div>
+                  <mat-icon>view_module</mat-icon>
+                  <span>{{ item.sections.length }} Sections</span>
+                </div>
+              </div>
+
+              <div class="section-list">
+                <span class="section-label">Sections</span>
+
+                <div class="section-chips">
+                  @for (section of item.sections; track section) {
+                    <span class="section-chip">
+                      {{ section }}
+                    </span>
+                  }
+                </div>
+              </div>
+
+              <div class="card-actions">
+
+                <button
+                  type="button"
+                  title="Edit Class"
+                  (click)="openEditForm(item)">
+                  <mat-icon>edit</mat-icon>
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  class="delete-button"
+                  title="Delete Class"
+                  (click)="deleteClass(item.id)">
+                  <mat-icon>delete_outline</mat-icon>
+                  Delete
+                </button>
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="state-card">
+          <mat-icon>school</mat-icon>
+          <h3>No Classes Found</h3>
+          <p>Start by adding your first class.</p>
+        </div>
+
+      }
+
+    </div>
+  }
+
+</div>

@@ -1,0 +1,94 @@
+
+{
+  "books": [
+    {
+      "id": 1,
+      "isbn": "978-0132350884",
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "category": "Programming",
+      "publisher": "Prentice Hall",
+      "totalCopies": 5,
+      "availableCopies": 3,
+      "shelfNumber": "A-101",
+      "status": "Active"
+    },
+    {
+      "id": 2,
+      "isbn": "978-0262033848",
+      "title": "Introduction to Algorithms",
+      "author": "Thomas H. Cormen",
+      "category": "Computer Science",
+      "publisher": "MIT Press",
+      "totalCopies": 4,
+      "availableCopies": 4,
+      "shelfNumber": "A-102",
+      "status": "Active"
+    },
+    {
+      "id": 3,
+      "isbn": "978-0140449136",
+      "title": "The Odyssey",
+      "author": "Homer",
+      "category": "Literature",
+      "publisher": "Penguin Classics",
+      "totalCopies": 3,
+      "availableCopies": 2,
+      "shelfNumber": "B-201",
+      "status": "Active"
+    },
+    {
+      "id": 4,
+      "isbn": "978-0131103627",
+      "title": "The C Programming Language",
+      "author": "Brian W. Kernighan",
+      "category": "Programming",
+      "publisher": "Prentice Hall",
+      "totalCopies": 2,
+      "availableCopies": 2,
+      "shelfNumber": "A-103",
+      "status": "Active"
+    },
+    {
+      "id": 5,
+      "isbn": "978-0062315007",
+      "title": "The Alchemist",
+      "author": "Paulo Coelho",
+      "category": "Fiction",
+      "publisher": "HarperOne",
+      "totalCopies": 3,
+      "availableCopies": 3,
+      "shelfNumber": "B-202",
+      "status": "Inactive"
+    }
+  ],
+  "issues": [
+    {
+      "id": 1,
+      "bookId": 1,
+      "studentId": 1,
+      "issueDate": "2026-12-01",
+      "dueDate": "2026-12-15",
+      "returnDate": null,
+      "status": "Issued"
+    },
+    {
+      "id": 2,
+      "bookId": 1,
+      "studentId": 2,
+      "issueDate": "2026-12-02",
+      "dueDate": "2026-12-10",
+      "returnDate": null,
+      "status": "Issued"
+    },
+    {
+      "id": 3,
+      "bookId": 3,
+      "studentId": 3,
+      "issueDate": "2026-12-01",
+      "dueDate": "2026-12-20",
+      "returnDate": null,
+      "status": "Issued"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "exams": [
+    {
+      "id": 1,
+      "name": "First Term Examination",
+      "className": "Class 5",
+      "academicYear": "2026-2027",
+      "startDate": "2026-12-10",
+      "endDate": "2026-12-15",
+      "status": "Upcoming"
+    },
+    {
+      "id": 2,
+      "name": "Half Yearly Examination",
+      "className": "Class 6",
+      "academicYear": "2026-2027",
+      "startDate": "2026-10-10",
+      "endDate": "2026-10-18",
+      "status": "Completed"
+    },
+    {
+      "id": 3,
+      "name": "Unit Test 2",
+      "className": "Class 7",
+      "academicYear": "2026-2027",
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-07",
+      "status": "Ongoing"
+    }
+  ],
+  "schedules": [
+    {
+      "id": 101,
+      "examId": 1,
+      "subjectId": 1,
+      "className": "Class 5",
+      "section": "A",
+      "examDate": "2026-12-10",
+      "maxMarks": 100,
+      "passingMarks": 35
+    },
+    {
+      "id": 102,
+      "examId": 1,
+      "subjectId": 2,
+      "className": "Class 5",
+      "section": "A",
+      "examDate": "2026-12-11",
+      "maxMarks": 100,
+      "passingMarks": 35
+    },
+    {
+      "id": 103,
+      "examId": 1,
+      "subjectId": 3,
+      "className": "Class 5",
+      "section": "A",
+      "examDate": "2026-12-12",
+      "maxMarks": 100,
+      "passingMarks": 35
+    },
+    {
+      "id": 104,
+      "examId": 1,
+      "subjectId": 4,
+      "className": "Class 5",
+      "section": "A",
+      "examDate": "2026-12-13",
+      "maxMarks": 100,
+      "passingMarks": 35
+    },
+    {
+      "id": 105,
+      "examId": 2,
+      "subjectId": 5,
+      "className": "Class 6",
+      "section": "A",
+      "examDate": "2026-10-10",
+      "maxMarks": 100,
+      "passingMarks": 35
+    }
+  ]
+}

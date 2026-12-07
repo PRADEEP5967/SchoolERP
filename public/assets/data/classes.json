@@ -1,0 +1,44 @@
+{
+  "classes": [
+    {
+      "id": 1,
+      "className": "Class 1",
+      "classTeacher": "Anjali Sharma",
+      "capacity": 40,
+      "sections": ["A", "B"],
+      "status": "Active"
+    },
+    {
+      "id": 2,
+      "className": "Class 2",
+      "classTeacher": "Priya Singh",
+      "capacity": 40,
+      "sections": ["A", "B", "C"],
+      "status": "Active"
+    },
+    {
+      "id": 3,
+      "className": "Class 3",
+      "classTeacher": "Rahul Verma",
+      "capacity": 45,
+      "sections": ["A", "B"],
+      "status": "Active"
+    },
+    {
+      "id": 4,
+      "className": "Class 4",
+      "classTeacher": "Neha Gupta",
+      "capacity": 45,
+      "sections": ["A", "B", "C"],
+      "status": "Active"
+    },
+    {
+      "id": 5,
+      "className": "Class 5",
+      "classTeacher": "Amit Kumar",
+      "capacity": 50,
+      "sections": ["A", "B"],
+      "status": "Inactive"
+    }
+  ]
+}

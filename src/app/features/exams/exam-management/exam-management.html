@@ -1,0 +1,416 @@
+<div class="exam-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Exams & Results</h1>
+      <p>Manage examinations, subjects and student performance.</p>
+    </div>
+
+    <button mat-flat-button color="primary" (click)="openExamForm()">
+      <mat-icon>add</mat-icon>
+      Create Exam
+    </button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">
+        <mat-icon>assignment</mat-icon>
+      </div>
+      <div>
+        <span>Total Exams</span>
+        <h2>{{ exams.length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div>
+        <span>Passed Students</span>
+        <h2>{{ passedCount }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon red">
+        <mat-icon>cancel</mat-icon>
+      </div>
+      <div>
+        <span>Failed Students</span>
+        <h2>{{ failedCount }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">
+        <mat-icon>trending_up</mat-icon>
+      </div>
+      <div>
+        <span>Average Percentage</span>
+        <h2>{{ averagePercentage }}%</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Messages -->
+  @if (successMessage) {
+    <div class="message success">
+      <mat-icon>check_circle</mat-icon>
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="message error">
+      <mat-icon>error_outline</mat-icon>
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Create Exam -->
+  @if (showExamForm) {
+
+    <div class="form-card">
+
+      <h2>Create New Exam</h2>
+
+      <form [formGroup]="examForm" (ngSubmit)="saveExam()">
+
+        <div class="form-grid">
+
+          <div class="form-field">
+            <label>Exam Name *</label>
+            <input formControlName="name" placeholder="e.g. Annual Examination">
+          </div>
+
+          <div class="form-field">
+            <label>Class *</label>
+            <select formControlName="className">
+              <option value="">Select Class</option>
+              @for (className of classes; track className) {
+                <option [value]="className">{{ className }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Academic Year *</label>
+            <input formControlName="academicYear">
+          </div>
+
+          <div class="form-field">
+            <label>Start Date *</label>
+            <input type="date" formControlName="startDate">
+          </div>
+
+          <div class="form-field">
+            <label>End Date *</label>
+            <input type="date" formControlName="endDate">
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="secondary-button" (click)="closeExamForm()">
+            Cancel
+          </button>
+
+          <button mat-flat-button color="primary" type="submit">
+            Save Exam
+          </button>
+        </div>
+
+      </form>
+    </div>
+  }
+
+  <!-- Exam Directory -->
+  <div class="section-card">
+
+    <div class="section-heading">
+      <div>
+        <h2>Examination List</h2>
+        <p>Select an exam to manage subjects and results.</p>
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="empty-state">Loading exams...</div>
+    } @else {
+      <div class="exam-grid">
+
+        @for (exam of exams; track exam.id) {
+
+          <button
+            type="button"
+            class="exam-card"
+            [class.selected]="selectedExamId === exam.id"
+            (click)="selectExam(exam.id)">
+
+            <div class="exam-card-top">
+              <mat-icon>menu_book</mat-icon>
+              <span [class]="exam.status.toLowerCase()">
+                {{ exam.status }}
+              </span>
+            </div>
+
+            <h3>{{ exam.name }}</h3>
+
+            <p>{{ exam.className }} · {{ exam.academicYear }}</p>
+
+            <small>
+              {{ exam.startDate | date:'dd MMM yyyy' }}
+              -
+              {{ exam.endDate | date:'dd MMM yyyy' }}
+            </small>
+
+          </button>
+
+        } @empty {
+          <div class="empty-state">No exams available.</div>
+        }
+
+      </div>
+    }
+  </div>
+
+  <!-- Subject Management -->
+  @if (selectedExam) {
+
+    <div class="section-card">
+
+      <div class="section-heading">
+        <div>
+          <h2>{{ selectedExam.name }} - Subjects</h2>
+          <p>Configure subjects and their maximum and passing marks.</p>
+        </div>
+      </div>
+
+      <form [formGroup]="subjectForm" (ngSubmit)="addSubject()" class="subject-form">
+
+        <input formControlName="name" placeholder="Subject name">
+
+        <input type="number" formControlName="maxMarks" placeholder="Maximum marks">
+
+        <input type="number" formControlName="passingMarks" placeholder="Passing marks">
+
+        <button mat-flat-button color="primary" type="submit">
+          <mat-icon>add</mat-icon>
+          Add Subject
+        </button>
+
+      </form>
+
+      <div class="subject-list">
+        @for (subject of examSubjects; track subject.id) {
+          <div class="subject-item">
+            <strong>{{ subject.name }}</strong>
+            <span>Maximum: {{ subject.maxMarks }}</span>
+            <span>Passing: {{ subject.passingMarks }}</span>
+          </div>
+        } @empty {
+          <p class="empty-state">No subjects added yet.</p>
+        }
+      </div>
+
+    </div>
+
+    <!-- Student Marks -->
+    <div class="section-card">
+
+      <div class="section-heading">
+        <div>
+          <h2>Student Marks Entry</h2>
+          <p>Enter marks for each student in the selected exam.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+
+        <input
+          type="search"
+          [(ngModel)]="searchTerm"
+          placeholder="Search student">
+
+        <select [(ngModel)]="selectedClass">
+          <option value="All">All Classes</option>
+          @for (className of classes; track className) {
+            <option [value]="className">{{ className }}</option>
+          }
+        </select>
+
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Admission No.</th>
+              <th>Class</th>
+              <th>Marks Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (student of filteredStudents; track student.id) {
+
+              <tr>
+                <td>{{ student.firstName }} {{ student.lastName }}</td>
+                <td>{{ student.admissionNumber }}</td>
+                <td>{{ student.className }} - {{ student.section }}</td>
+                <td>
+                  @if (marks.some(m => m.examId === selectedExamId && m.studentId === student.id)) {
+                    <span class="result-badge pass">Entered</span>
+                  } @else {
+                    <span class="result-badge pending">Not Entered</span>
+                  }
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="action-button"
+                    (click)="openMarksForm(student)">
+                    <mat-icon>edit</mat-icon>
+                    Enter Marks
+                  </button>
+                </td>
+              </tr>
+
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-state">No students found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- Results -->
+    <div class="section-card">
+
+      <div class="section-heading">
+        <div>
+          <h2>Student Results</h2>
+          <p>Calculated results for the selected examination.</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Total Marks</th>
+              <th>Percentage</th>
+              <th>Grade</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (result of results; track result.student.id) {
+              <tr>
+                <td>{{ result.student.studentName }}</td>
+
+                <td>
+                  {{ result.totalObtained }} / {{ result.totalMaximum }}
+                </td>
+
+                <td>{{ result.percentage }}%</td>
+
+                <td>
+                  <strong>{{ result.grade }}</strong>
+                </td>
+
+                <td>
+                  <span
+                    class="result-badge"
+                    [class.pass]="result.result === 'Pass'"
+                    [class.fail]="result.result === 'Fail'">
+                    {{ result.result }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-state">
+                  No results available. Enter student marks first.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  }
+
+  <!-- Marks Entry Modal -->
+  @if (showMarksForm && selectedStudent) {
+
+    <div class="modal-backdrop">
+
+      <div class="marks-modal">
+
+        <div class="section-heading">
+          <div>
+            <h2>Enter Student Marks</h2>
+            <p>{{ selectedStudent.firstName }} {{ selectedStudent.lastName }}</p>
+          </div>
+
+          <button type="button" class="icon-button"
+            (click)="showMarksForm = false">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        @if (examSubjects.length > 0) {
+
+          <div class="marks-list">
+
+            @for (subject of examSubjects; track subject.id) {
+
+              <div class="marks-row">
+                <div>
+                  <strong>{{ subject.name }}</strong>
+                  <small>Maximum: {{ subject.maxMarks }}</small>
+                </div>
+
+                <input
+                  type="number"
+                  min="0"
+                  [max]="subject.maxMarks"
+                  [(ngModel)]="marksBySubject[subject.id]"
+                  placeholder="Marks">
+              </div>
+
+            }
+
+          </div>
+
+          <button
+            mat-flat-button
+            color="primary"
+            class="save-marks-button"
+            (click)="saveStudentMarks()">
+            Save Student Marks
+          </button>
+
+        } @else {
+          <p class="empty-state">Add subjects before entering marks.</p>
+        }
+
+      </div>
+    </div>
+  }
+
+</div>

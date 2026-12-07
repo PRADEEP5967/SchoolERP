@@ -1,0 +1,51 @@
+.main-container {
+  height: 100vh;
+  background: #f5f7fb;
+}
+
+.sidebar {
+  width: 250px;
+  background: #ffffff;
+  border-right: 1px solid #e5e7eb;
+}
+.disabled-menu {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.logo {
+  height: 65px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #2563eb;
+
+  mat-icon {
+    font-size: 30px;
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.topbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  color: #1e293b;
+}
+
+.toolbar-title {
+  margin-left: 12px;
+  font-size: 16px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.content {
+  padding: 25px;
+  color: #1e293b;
+}

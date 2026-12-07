@@ -1,0 +1,307 @@
+
+@if (isLoading) {
+  <div class="state-container">
+    <mat-icon class="loading-icon">hourglass_top</mat-icon>
+    <p>Loading parent records...</p>
+  </div>
+} @else if (errorMessage) {
+  <div class="state-container error-state">
+    <mat-icon>error_outline</mat-icon>
+    <h3>Something went wrong</h3>
+    <p>{{ errorMessage }}</p>
+    <button mat-flat-button color="primary" (click)="retry()">
+      Try Again
+    </button>
+  </div>
+} @else {
+  <div class="parent-page">
+
+    <div class="page-header">
+      <div>
+        <h1>Parent Management</h1>
+        <p>Manage parent profiles and their linked students.</p>
+      </div>
+
+      <button mat-flat-button color="primary" (click)="openAddForm()">
+        <mat-icon>person_add</mat-icon>
+        Add Parent
+      </button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <mat-icon>groups</mat-icon>
+        </div>
+        <div>
+          <span>Total Parents</span>
+          <h2>{{ parents.length }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div>
+          <span>Active Parents</span>
+          <h2>{{ activeParentsCount }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <mat-icon>person_off</mat-icon>
+        </div>
+        <div>
+          <span>Inactive Parents</span>
+          <h2>{{ inactiveParentsCount }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <mat-icon>school</mat-icon>
+        </div>
+        <div>
+          <span>Student Links</span>
+          <h2>{{ linkedStudentsCount }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <div class="toolbar">
+        <div class="search-box">
+          <mat-icon>search</mat-icon>
+          <input
+            type="text"
+            placeholder="Search name, email, phone or parent code..."
+            [(ngModel)]="searchTerm"
+          />
+        </div>
+
+        <select [(ngModel)]="selectedStatus">
+          <option value="All">All Status</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Parent</th>
+              <th>Contact</th>
+              <th>Relationship</th>
+              <th>Linked Students</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (parent of filteredParents; track parent.id) {
+              <tr>
+                <td>
+                  <div class="parent-info">
+                    <div class="avatar">
+                      {{ parent.firstName.charAt(0) }}{{ parent.lastName.charAt(0) }}
+                    </div>
+                    <div>
+                      <strong>{{ parent.firstName }} {{ parent.lastName }}</strong>
+                      <small>{{ parent.parentCode }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="contact-info">
+                    <span>{{ parent.phone }}</span>
+                    <small>{{ parent.email }}</small>
+                  </div>
+                </td>
+
+                <td>{{ parent.relationship }}</td>
+
+                <td>
+                  <div class="student-tags">
+                    @for (studentId of parent.studentIds; track studentId) {
+                      <span>{{ getStudentName(studentId) }}</span>
+                    } @empty {
+                      <small>No students linked</small>
+                    }
+                  </div>
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.active]="parent.status === 'Active'"
+                    [class.inactive]="parent.status === 'Inactive'"
+                  >
+                    {{ parent.status }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button type="button" title="View" (click)="viewParent(parent)">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+
+                    <button type="button" title="Edit" (click)="openEditForm(parent)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="delete-action"
+                      title="Delete"
+                      (click)="deleteParent(parent)"
+                    >
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-state">
+                  <mat-icon>people_outline</mat-icon>
+                  <h3>No parents found</h3>
+                  <p>Try changing your search or add a new parent.</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}
+
+@if (isFormOpen) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div
+      class="parent-modal"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="parent-form-title"
+    >
+      <div class="modal-header">
+        <div>
+          <h2 id="parent-form-title">
+            {{ isEditMode ? 'Edit Parent' : 'Add New Parent' }}
+          </h2>
+          <p>Enter parent information and link students.</p>
+        </div>
+
+        <button type="button" class="close-button" (click)="closeForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <h3>Personal Information</h3>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label>First Name *</label>
+            <input [(ngModel)]="formData.firstName" placeholder="First name" />
+          </div>
+
+          <div class="form-field">
+            <label>Last Name *</label>
+            <input [(ngModel)]="formData.lastName" placeholder="Last name" />
+          </div>
+
+          <div class="form-field">
+            <label>Email Address *</label>
+            <input type="email" [(ngModel)]="formData.email" placeholder="parent@example.com" />
+          </div>
+
+          <div class="form-field">
+            <label>Phone Number *</label>
+            <input type="tel" maxlength="10" [(ngModel)]="formData.phone" placeholder="10-digit mobile" />
+          </div>
+
+          <div class="form-field">
+            <label>Alternate Phone</label>
+            <input type="tel" maxlength="10" [(ngModel)]="formData.alternatePhone" placeholder="Optional" />
+          </div>
+
+          <div class="form-field">
+            <label>Occupation</label>
+            <input [(ngModel)]="formData.occupation" placeholder="Occupation" />
+          </div>
+
+          <div class="form-field">
+            <label>Relationship *</label>
+            <select [(ngModel)]="formData.relationship">
+              @for (relationship of relationships; track relationship) {
+                <option [value]="relationship">{{ relationship }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Status</label>
+            <select [(ngModel)]="formData.status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+
+          <div class="form-field full-width">
+            <label>Address *</label>
+            <textarea
+              rows="3"
+              [(ngModel)]="formData.address"
+              placeholder="Enter complete address"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="student-selection">
+          <h3>Link Students</h3>
+          <p>Select one or more children for this parent.</p>
+
+          <div class="student-list">
+            @for (student of students; track student.id) {
+              <label class="student-option">
+                <input
+                  type="checkbox"
+                  [checked]="isStudentSelected(student.id)"
+                  (change)="toggleStudent(student.id, $any($event.target).checked)"
+                />
+
+                <span>
+                  <strong>{{ student.firstName }} {{ student.lastName }}</strong>
+                  <small>{{ student.admissionNumber }} · {{ student.className }} - {{ student.section }}</small>
+                </span>
+              </label>
+            } @empty {
+              <p>No students are available to link.</p>
+            }
+          </div>
+
+          <small class="selected-count">
+            {{ formData.studentIds.length }} student(s) selected
+          </small>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button mat-button type="button" (click)="closeForm()">Cancel</button>
+
+        <button mat-flat-button color="primary" type="button" (click)="saveParent()">
+          <mat-icon>save</mat-icon>
+          {{ isEditMode ? 'Update Parent' : 'Save Parent' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

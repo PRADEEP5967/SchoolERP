@@ -1,0 +1,298 @@
+
+@if (isLoading) {
+  <div class="state-container">
+    <mat-icon class="loading-icon">hourglass_top</mat-icon>
+    <p>Loading subjects...</p>
+  </div>
+} @else if (errorMessage) {
+  <div class="state-container">
+    <mat-icon>error_outline</mat-icon>
+    <h3>Unable to load data</h3>
+    <p>{{ errorMessage }}</p>
+    <button mat-flat-button color="primary" (click)="retry()">Try Again</button>
+  </div>
+} @else {
+  <div class="subject-page">
+    <div class="page-header">
+      <div>
+        <h1>Subject Management</h1>
+        <p>Manage subjects, class assignments and teachers.</p>
+      </div>
+
+      <button mat-flat-button color="primary" (click)="openAddForm()">
+        <mat-icon>add</mat-icon>
+        Add Subject
+      </button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue"><mat-icon>menu_book</mat-icon></div>
+        <div>
+          <span>Total Subjects</span>
+          <h2>{{ subjects.length }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green"><mat-icon>check_circle</mat-icon></div>
+        <div>
+          <span>Active Subjects</span>
+          <h2>{{ activeSubjectsCount }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple"><mat-icon>assignment</mat-icon></div>
+        <div>
+          <span>Compulsory</span>
+          <h2>{{ compulsorySubjectsCount }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange"><mat-icon>library_books</mat-icon></div>
+        <div>
+          <span>Optional</span>
+          <h2>{{ optionalSubjectsCount }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <div class="toolbar">
+        <div class="search-box">
+          <mat-icon>search</mat-icon>
+          <input
+            [(ngModel)]="searchTerm"
+            placeholder="Search subject, code, class or teacher..."
+          />
+        </div>
+
+        <select [(ngModel)]="selectedClass">
+          <option value="All">All Classes</option>
+          @for (name of classOptions; track name) {
+            <option [value]="name">{{ name }}</option>
+          }
+        </select>
+
+        <select [(ngModel)]="selectedStatus">
+          <option value="All">All Status</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Class & Section</th>
+              <th>Teacher</th>
+              <th>Type</th>
+              <th>Weekly Periods</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (subject of filteredSubjects; track subject.id) {
+              <tr>
+                <td>
+                  <div class="subject-info">
+                    <div class="subject-icon">
+                      <mat-icon>menu_book</mat-icon>
+                    </div>
+                    <div>
+                      <strong>{{ subject.subjectName }}</strong>
+                      <small>{{ subject.subjectCode }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  {{ subject.className }} - {{ subject.section }}
+                </td>
+
+                <td>{{ getTeacherName(subject.teacherId) }}</td>
+
+                <td>
+                  <span
+                    class="type-badge"
+                    [class.compulsory]="subject.subjectType === 'Compulsory'"
+                    [class.optional]="subject.subjectType === 'Optional'"
+                  >
+                    {{ subject.subjectType }}
+                  </span>
+                </td>
+
+                <td>{{ subject.weeklyPeriods }} periods</td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.active]="subject.status === 'Active'"
+                    [class.inactive]="subject.status === 'Inactive'"
+                  >
+                    {{ subject.status }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button type="button" title="View" (click)="viewSubject(subject)">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+
+                    <button type="button" title="Edit" (click)="openEditForm(subject)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="delete-action"
+                      title="Delete"
+                      (click)="deleteSubject(subject)"
+                    >
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-state">
+                  <mat-icon>menu_book</mat-icon>
+                  <h3>No subjects found</h3>
+                  <p>Change your filters or add a subject.</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}
+
+@if (isFormOpen) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div
+      class="subject-modal"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-header">
+        <div>
+          <h2>{{ isEditMode ? 'Edit Subject' : 'Add Subject' }}</h2>
+          <p>Enter subject details and assign it to a class.</p>
+        </div>
+
+        <button type="button" class="close-button" (click)="closeForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Subject Code *</label>
+            <input
+              [(ngModel)]="formData.subjectCode"
+              placeholder="e.g. MATH-05"
+            />
+          </div>
+
+          <div class="form-field">
+            <label>Subject Name *</label>
+            <input
+              [(ngModel)]="formData.subjectName"
+              placeholder="e.g. Mathematics"
+            />
+          </div>
+
+          <div class="form-field">
+            <label>Class *</label>
+            <select
+              [(ngModel)]="formData.className"
+              (ngModelChange)="onClassChange()"
+            >
+              @for (name of classOptions; track name) {
+                <option [value]="name">{{ name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Section *</label>
+            <select [(ngModel)]="formData.section">
+              @for (section of sectionsForSelectedClass; track section) {
+                <option [value]="section">{{ section }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Assigned Teacher</label>
+            <select [(ngModel)]="formData.teacherId">
+              <option [ngValue]="null">Not Assigned</option>
+              @for (teacher of teachers; track teacher.id) {
+                <option [ngValue]="teacher.id">
+                  {{ teacher.firstName }} {{ teacher.lastName }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Subject Type</label>
+            <select [(ngModel)]="formData.subjectType">
+              @for (type of subjectTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Weekly Periods *</label>
+            <input
+              type="number"
+              min="1"
+              max="40"
+              [(ngModel)]="formData.weeklyPeriods"
+            />
+          </div>
+
+          <div class="form-field">
+            <label>Status</label>
+            <select [(ngModel)]="formData.status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+
+          <div class="form-field full-width">
+            <label>Description</label>
+            <textarea
+              rows="3"
+              [(ngModel)]="formData.description"
+              placeholder="Enter subject description"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button mat-button type="button" (click)="closeForm()">Cancel</button>
+
+        <button mat-flat-button color="primary" type="button" (click)="saveSubject()">
+          <mat-icon>save</mat-icon>
+          {{ isEditMode ? 'Update Subject' : 'Save Subject' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

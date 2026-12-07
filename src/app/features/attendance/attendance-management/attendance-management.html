@@ -1,0 +1,293 @@
+<div class="attendance-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Attendance Management</h1>
+      <p>Track and manage daily student attendance.</p>
+    </div>
+
+    <div class="header-date">
+      <mat-icon>calendar_month</mat-icon>
+      {{ selectedDate | date:'dd MMM yyyy' }}
+    </div>
+  </div>
+
+  @if (isLoading) {
+
+    <div class="state-card">
+      <mat-icon>hourglass_top</mat-icon>
+      <p>Loading students...</p>
+    </div>
+
+  } @else if (errorMessage) {
+
+    <div class="state-card error">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadStudents()">Retry</button>
+    </div>
+
+  } @else {
+
+    <!-- Filters -->
+    <div class="filter-card">
+
+      <div class="filter-header">
+        <div>
+          <h2>Attendance Filters</h2>
+          <p>Select date, class and section.</p>
+        </div>
+        <mat-icon>filter_list</mat-icon>
+      </div>
+
+      <div class="filter-grid">
+
+        <div class="filter-field">
+          <label>Attendance Date</label>
+          <input
+            type="date"
+            [(ngModel)]="selectedDate"
+            [max]="today"
+            (ngModelChange)="onDateChange()">
+        </div>
+
+        <div class="filter-field">
+          <label>Select Class</label>
+          <select
+            [(ngModel)]="selectedClass"
+            (ngModelChange)="onClassChange()">
+
+            @for (className of classes; track className) {
+              <option [value]="className">{{ className }}</option>
+            }
+
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label>Select Section</label>
+          <select
+            [(ngModel)]="selectedSection"
+            (ngModelChange)="onSectionChange()">
+
+            @for (section of sections; track section) {
+              <option [value]="section">{{ section }}</option>
+            }
+
+          </select>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+
+      <div class="summary-card">
+        <div class="summary-icon blue">
+          <mat-icon>groups</mat-icon>
+        </div>
+        <div>
+          <span>Total Students</span>
+          <h2>{{ totalStudents }}</h2>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon green">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div>
+          <span>Present</span>
+          <h2>{{ presentCount }}</h2>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon red">
+          <mat-icon>cancel</mat-icon>
+        </div>
+        <div>
+          <span>Absent</span>
+          <h2>{{ absentCount }}</h2>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon orange">
+          <mat-icon>schedule</mat-icon>
+        </div>
+        <div>
+          <span>Late</span>
+          <h2>{{ lateCount }}</h2>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Attendance Percentage -->
+    <div class="percentage-card">
+
+      <div class="percentage-info">
+        <div>
+          <h3>Attendance Percentage</h3>
+          <p>Based on students marked Present.</p>
+        </div>
+
+        <strong>{{ attendancePercentage }}%</strong>
+      </div>
+
+      <div class="progress-track">
+        <div
+          class="progress-value"
+          [style.width.%]="attendancePercentage">
+        </div>
+      </div>
+
+      <div class="unmarked-info">
+        {{ unmarkedCount }} students remaining to be marked
+      </div>
+
+    </div>
+
+    <!-- Student Attendance Table -->
+    <div class="attendance-section">
+
+      <div class="section-header">
+
+        <div>
+          <h2>Student Attendance</h2>
+          <p>{{ selectedClass }} - Section {{ selectedSection }}</p>
+        </div>
+
+        <div class="section-actions">
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="clearAttendance()">
+            <mat-icon>restart_alt</mat-icon>
+            Clear
+          </button>
+
+          <button
+            type="button"
+            class="present-button"
+            (click)="markAllPresent()">
+            <mat-icon>done_all</mat-icon>
+            Mark All Present
+          </button>
+
+        </div>
+
+      </div>
+
+      @if (filteredStudents.length > 0) {
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Admission No.</th>
+                <th>Student Name</th>
+                <th>Class</th>
+                <th>Section</th>
+                <th>Attendance Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (student of filteredStudents; track student.id) {
+
+                <tr>
+
+                  <td>{{ student.admissionNumber }}</td>
+
+                  <td>
+                    <div class="student-profile">
+
+                      <div class="avatar">
+                        {{ student.firstName.charAt(0) }}{{ student.lastName.charAt(0) }}
+                      </div>
+
+                      <strong>
+                        {{ student.firstName }} {{ student.lastName }}
+                      </strong>
+
+                    </div>
+                  </td>
+
+                  <td>{{ student.className }}</td>
+
+                  <td>{{ student.section }}</td>
+
+                  <td>
+                    <select
+                      class="attendance-select"
+                      [class.present]="attendanceStatus[student.id] === 'Present'"
+                      [class.absent]="attendanceStatus[student.id] === 'Absent'"
+                      [class.late]="attendanceStatus[student.id] === 'Late'"
+                      [class.unmarked]="attendanceStatus[student.id] === 'Unmarked'"
+                      [(ngModel)]="attendanceStatus[student.id]"
+                      [ngModelOptions]="{ standalone: true }">
+
+                      <option value="Unmarked">Not Marked</option>
+                      <option value="Present">Present</option>
+                      <option value="Absent">Absent</option>
+                      <option value="Late">Late</option>
+
+                    </select>
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="save-area">
+
+          @if (saveMessage) {
+            <p class="save-message"
+              [class.error-message]="unmarkedCount > 0">
+              {{ saveMessage }}
+            </p>
+          }
+
+          <button
+            type="button"
+            class="save-button"
+            (click)="saveAttendance()"
+            [disabled]="totalStudents === 0">
+
+            <mat-icon>save</mat-icon>
+            Save Attendance
+
+          </button>
+
+        </div>
+
+      } @else {
+
+        <div class="state-card">
+          <mat-icon>person_search</mat-icon>
+          <h3>No Active Students Found</h3>
+          <p>There are no active students in this class and section.</p>
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</div>

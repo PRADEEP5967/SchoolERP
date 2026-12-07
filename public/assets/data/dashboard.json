@@ -1,0 +1,96 @@
+
+{
+  "stats": [
+    {
+      "title": "Total Students",
+      "value": 1250,
+      "change": "+12% this month",
+      "icon": "groups",
+      "color": "blue"
+    },
+    {
+      "title": "Total Teachers",
+      "value": 85,
+      "change": "+5% this month",
+      "icon": "school",
+      "color": "purple"
+    },
+    {
+      "title": "Total Classes",
+      "value": 32,
+      "change": "Active classes",
+      "icon": "meeting_room",
+      "color": "orange"
+    },
+    {
+      "title": "Attendance Rate",
+      "value": 94.5,
+      "change": "+2.5% this month",
+      "icon": "fact_check",
+      "color": "green"
+    }
+  ],
+  "enrollmentData": [
+    { "month": "Jan", "students": 45 },
+    { "month": "Feb", "students": 65 },
+    { "month": "Mar", "students": 55 },
+    { "month": "Apr", "students": 80 },
+    { "month": "May", "students": 70 },
+    { "month": "Jun", "students": 95 },
+    { "month": "Jul", "students": 75 },
+    { "month": "Aug", "students": 110 },
+    { "month": "Sep", "students": 90 },
+    { "month": "Oct", "students": 120 },
+    { "month": "Nov", "students": 105 },
+    { "month": "Dec", "students": 135 }
+  ],
+  "attendance": {
+    "present": 1120,
+    "absent": 90,
+    "leave": 40
+  },
+  "recentStudents": [
+    {
+      "id": 1001,
+      "name": "Rahul Sharma",
+      "class": "Class 10-A",
+      "admissionDate": "2026-12-01",
+      "status": "Active"
+    },
+    {
+      "id": 1002,
+      "name": "Priya Singh",
+      "class": "Class 9-B",
+      "admissionDate": "2026-11-30",
+      "status": "Active"
+    },
+    {
+      "id": 1003,
+      "name": "Aman Verma",
+      "class": "Class 8-A",
+      "admissionDate": "2026-11-29",
+      "status": "Pending"
+    },
+    {
+      "id": 1004,
+      "name": "Neha Gupta",
+      "class": "Class 7-C",
+      "admissionDate": "2026-11-28",
+      "status": "Active"
+    },
+    {
+      "id": 1005,
+      "name": "Arjun Patel",
+      "class": "Class 6-A",
+      "admissionDate": "2026-11-27",
+      "status": "Active"
+    },
+    {
+      "id": 1006,
+      "name": "Anjali Verma",
+      "class": "Class 5-B",
+      "admissionDate": "2026-11-26",
+      "status": "Pending"
+    }
+  ]
+}

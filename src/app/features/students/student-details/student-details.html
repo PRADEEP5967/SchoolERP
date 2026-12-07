@@ -1,0 +1,93 @@
+
+@if (student) {
+  <div class="details-page">
+
+    <div class="details-header">
+      <div>
+        <h1>Student Details</h1>
+        <p>View complete student information.</p>
+      </div>
+
+      <button mat-stroked-button routerLink="/students">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Students
+      </button>
+    </div>
+
+    <div class="details-card">
+
+      <div class="profile-header">
+        <div class="profile-avatar">
+          {{ student.firstName.charAt(0) }}{{ student.lastName.charAt(0) }}
+        </div>
+
+        <div>
+          <h2>{{ student.firstName }} {{ student.lastName }}</h2>
+          <p>{{ student.admissionNumber }}</p>
+
+          <span class="status" [ngClass]="student.status.toLowerCase()">
+            {{ student.status }}
+          </span>
+        </div>
+      </div>
+
+      <div class="details-section">
+        <h3>Personal Information</h3>
+
+        <div class="details-grid">
+          <div>
+            <label>First Name</label>
+            <strong>{{ student.firstName }}</strong>
+          </div>
+
+          <div>
+            <label>Last Name</label>
+            <strong>{{ student.lastName }}</strong>
+          </div>
+
+          <div>
+            <label>Email Address</label>
+            <strong>{{ student.email }}</strong>
+          </div>
+
+          <div>
+            <label>Phone Number</label>
+            <strong>{{ student.phone }}</strong>
+          </div>
+
+          <div>
+            <label>Gender</label>
+            <strong>{{ student.gender }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="details-section">
+        <h3>Admission Information</h3>
+
+        <div class="details-grid">
+          <div>
+            <label>Admission Number</label>
+            <strong>{{ student.admissionNumber }}</strong>
+          </div>
+
+          <div>
+            <label>Class</label>
+            <strong>{{ student.className }} - {{ student.section }}</strong>
+          </div>
+
+          <div>
+            <label>Admission Date</label>
+            <strong>{{ student.admissionDate | date:'dd MMM yyyy' }}</strong>
+          </div>
+
+          <div>
+            <label>Current Status</label>
+            <strong>{{ student.status }}</strong>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+}

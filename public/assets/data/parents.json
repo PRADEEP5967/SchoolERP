@@ -1,0 +1,45 @@
+
+{
+  "parents": [
+    {
+      "id": 1,
+      "parentCode": "PAR-001",
+      "firstName": "Rajesh",
+      "lastName": "Sharma",
+      "email": "rajesh.sharma@example.com",
+      "phone": "9876543210",
+      "alternatePhone": "9876501234",
+      "occupation": "Business",
+      "relationship": "Father",
+      "studentIds": [1, 2],
+      "address": "Delhi, India",
+      "status": "Active"
+    },
+    {
+      "id": 2,
+      "parentCode": "PAR-002",
+      "firstName": "Sunita",
+      "lastName": "Verma",
+      "email": "sunita.verma@example.com",
+      "phone": "9876543211",
+      "occupation": "Teacher",
+      "relationship": "Mother",
+      "studentIds": [3],
+      "address": "Delhi, India",
+      "status": "Active"
+    },
+    {
+      "id": 3,
+      "parentCode": "PAR-003",
+      "firstName": "Amit",
+      "lastName": "Gupta",
+      "email": "amit.gupta@example.com",
+      "phone": "9876543212",
+      "occupation": "Engineer",
+      "relationship": "Guardian",
+      "studentIds": [4, 5],
+      "address": "Noida, Uttar Pradesh",
+      "status": "Inactive"
+    }
+  ]
+}

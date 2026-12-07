@@ -1,0 +1,60 @@
+{
+  "teachers": [
+    {
+      "id": 1,
+      "employeeId": "TCH001",
+      "firstName": "Anjali",
+      "lastName": "Sharma",
+      "email": "anjali@school.com",
+      "phone": "9876543210",
+      "gender": "Female",
+      "qualification": "M.Sc Mathematics",
+      "subject": "Mathematics",
+      "assignedClass": "Class 1",
+      "joiningDate": "2023-06-10",
+      "status": "Active"
+    },
+    {
+      "id": 2,
+      "employeeId": "TCH002",
+      "firstName": "Rahul",
+      "lastName": "Verma",
+      "email": "rahul@school.com",
+      "phone": "9876543211",
+      "gender": "Male",
+      "qualification": "M.Sc Physics",
+      "subject": "Physics",
+      "assignedClass": "Class 3",
+      "joiningDate": "2022-04-15",
+      "status": "Active"
+    },
+    {
+      "id": 3,
+      "employeeId": "TCH003",
+      "firstName": "Priya",
+      "lastName": "Singh",
+      "email": "priya@school.com",
+      "phone": "9876543212",
+      "gender": "Female",
+      "qualification": "M.A English",
+      "subject": "English",
+      "assignedClass": "Class 2",
+      "joiningDate": "2024-01-05",
+      "status": "Active"
+    },
+    {
+      "id": 4,
+      "employeeId": "TCH004",
+      "firstName": "Amit",
+      "lastName": "Kumar",
+      "email": "amit@school.com",
+      "phone": "9876543213",
+      "gender": "Male",
+      "qualification": "M.Sc Chemistry",
+      "subject": "Chemistry",
+      "assignedClass": "Class 5",
+      "joiningDate": "2021-07-20",
+      "status": "Inactive"
+    }
+  ]
+}

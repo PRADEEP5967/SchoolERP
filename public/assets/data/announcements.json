@@ -1,0 +1,41 @@
+
+{
+  "announcements": [
+    {
+      "id": 1,
+      "title": "Annual Sports Day",
+      "message": "Our annual sports day will be held on the school playground. All students should arrive on time in their sports uniform.",
+      "audience": "Everyone",
+      "priority": "High",
+      "publishDate": "2026-12-01",
+      "expiryDate": "2026-12-15",
+      "isPublished": true,
+      "isRead": false,
+      "createdAt": "2026-12-01T09:00:00"
+    },
+    {
+      "id": 2,
+      "title": "Parent Teacher Meeting",
+      "message": "Parents are invited to attend the parent teacher meeting to discuss student progress.",
+      "audience": "Parents",
+      "priority": "Medium",
+      "publishDate": "2026-12-02",
+      "expiryDate": "2026-12-12",
+      "isPublished": true,
+      "isRead": true,
+      "createdAt": "2026-12-02T10:00:00"
+    },
+    {
+      "id": 3,
+      "title": "Staff Meeting",
+      "message": "All teachers are requested to attend the staff meeting in the conference room.",
+      "audience": "Teachers",
+      "priority": "Low",
+      "publishDate": "2026-12-03",
+      "expiryDate": "2026-12-10",
+      "isPublished": false,
+      "isRead": false,
+      "createdAt": "2026-12-03T11:00:00"
+    }
+  ]
+}

@@ -1,0 +1,331 @@
+<div class="timetable-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Timetable Management</h1>
+      <p>Manage weekly class schedules, subjects and teachers.</p>
+    </div>
+
+    <button mat-flat-button color="primary" (click)="openAddForm()">
+      <mat-icon>add</mat-icon>
+      Add Period
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">
+        <mat-icon>calendar_month</mat-icon>
+      </div>
+      <div>
+        <span>Total Periods</span>
+        <h2>{{ totalPeriods }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">
+        <mat-icon>menu_book</mat-icon>
+      </div>
+      <div>
+        <span>Subjects</span>
+        <h2>{{ totalSubjects }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">
+        <mat-icon>person</mat-icon>
+      </div>
+      <div>
+        <span>Teachers</span>
+        <h2>{{ totalTeachers }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Messages -->
+  @if (successMessage) {
+    <div class="message success">
+      <mat-icon>check_circle</mat-icon>
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="message error">
+      <mat-icon>error_outline</mat-icon>
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Class Filters -->
+  <div class="filter-card">
+
+    <div class="filter-field">
+      <label>Select Class</label>
+      <select [(ngModel)]="selectedClass">
+        @for (className of classes; track className) {
+          <option [value]="className">{{ className }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label>Select Section</label>
+      <select [(ngModel)]="selectedSection">
+        @for (section of sections; track section) {
+          <option [value]="section">{{ section }}</option>
+        }
+      </select>
+    </div>
+
+  </div>
+
+  <!-- Week Days -->
+  <div class="day-tabs">
+    @for (day of days; track day) {
+      <button
+        type="button"
+        [class.active]="selectedDay === day"
+        (click)="selectDay(day)">
+        {{ day }}
+      </button>
+    }
+  </div>
+
+  <!-- Timetable -->
+  <div class="timetable-card">
+
+    <div class="section-header">
+      <div>
+        <h2>{{ selectedClass }} - Section {{ selectedSection }}</h2>
+        <p>{{ selectedDay }} Schedule</p>
+      </div>
+
+      <span class="period-count">
+        {{ dayEntries.length }} Periods
+      </span>
+    </div>
+
+    @if (isLoading) {
+
+      <div class="empty-state">
+        <mat-icon>hourglass_top</mat-icon>
+        <p>Loading timetable...</p>
+      </div>
+
+    } @else if (dayEntries.length > 0) {
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Subject</th>
+              <th>Teacher</th>
+              <th>Room</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (entry of dayEntries; track entry.id) {
+              <tr>
+
+                <td>
+                  <div class="time-info">
+                    <strong>{{ entry.startTime }}</strong>
+                    <small>to {{ entry.endTime }}</small>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="subject-label">
+                    {{ entry.subject }}
+                  </span>
+                </td>
+
+                <td>{{ entry.teacherName }}</td>
+
+                <td>{{ entry.roomNumber }}</td>
+
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      type="button"
+                      title="Edit"
+                      (click)="openEditForm(entry)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+
+                    <button
+                      type="button"
+                      title="Delete"
+                      class="delete-action"
+                      (click)="deleteEntry(entry.id)">
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    } @else if (!isLoading) {
+
+      <div class="empty-state">
+        <mat-icon>event_busy</mat-icon>
+        <h3>No Periods Scheduled</h3>
+        <p>No timetable entries are available for this day.</p>
+        <button mat-flat-button color="primary" (click)="openAddForm()">
+          Add First Period
+        </button>
+      </div>
+
+    }
+
+  </div>
+
+  <!-- Weekly Overview -->
+  <div class="timetable-card weekly-card">
+
+    <div class="section-header">
+      <div>
+        <h2>Weekly Overview</h2>
+        <p>All scheduled periods for this class.</p>
+      </div>
+    </div>
+
+    <div class="weekly-grid">
+
+      @for (day of days; track day) {
+
+        <div class="weekly-day">
+
+          <h3>{{ day }}</h3>
+
+          @for (entry of getEntriesForDay(day); track entry.id) {
+
+            <div class="weekly-entry">
+              <strong>{{ entry.subject }}</strong>
+              <span>{{ entry.startTime }} - {{ entry.endTime }}</span>
+              <small>{{ entry.teacherName }}</small>
+            </div>
+
+          } @empty {
+            <p class="no-period">No periods</p>
+          }
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+  <!-- Add/Edit Modal -->
+  @if (showForm) {
+
+    <div class="modal-backdrop">
+
+      <div class="timetable-modal">
+
+        <div class="modal-header">
+          <div>
+            <h2>{{ isEditMode ? 'Edit Period' : 'Add New Period' }}</h2>
+            <p>{{ selectedClass }} - Section {{ selectedSection }}</p>
+          </div>
+
+          <button type="button" class="close-button" (click)="closeForm()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <form [formGroup]="timetableForm" (ngSubmit)="saveTimetable()">
+
+          <div class="form-grid">
+
+            <div class="form-field">
+              <label>Day *</label>
+              <select formControlName="day">
+                @for (day of days; track day) {
+                  <option [value]="day">{{ day }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Subject *</label>
+              <select formControlName="subject">
+                <option value="">Select Subject</option>
+                @for (subject of subjects; track subject) {
+                  <option [value]="subject">{{ subject }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Teacher *</label>
+              <select formControlName="teacherName">
+                <option value="">Select Teacher</option>
+                @for (teacher of teachers; track teacher) {
+                  <option [value]="teacher">{{ teacher }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Room Number *</label>
+              <input formControlName="roomNumber" placeholder="e.g. Room 101">
+            </div>
+
+            <div class="form-field">
+              <label>Start Time *</label>
+              <input type="time" formControlName="startTime">
+            </div>
+
+            <div class="form-field">
+              <label>End Time *</label>
+              <input type="time" formControlName="endTime">
+            </div>
+
+          </div>
+
+          @if (errorMessage) {
+            <div class="message error">
+              {{ errorMessage }}
+            </div>
+          }
+
+          <div class="form-actions">
+
+            <button type="button" class="cancel-button" (click)="closeForm()">
+              Cancel
+            </button>
+
+            <button mat-flat-button color="primary" type="submit">
+              <mat-icon>save</mat-icon>
+              {{ isEditMode ? 'Update Period' : 'Save Period' }}
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  }
+
+</div>

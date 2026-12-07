@@ -1,0 +1,278 @@
+@if (isLoading) {
+
+  <div class="loading-container">
+    <mat-icon class="loading-icon">hourglass_top</mat-icon>
+    <p>Loading dashboard...</p>
+  </div>
+
+} @else if (errorMessage) {
+
+  <div class="error-container">
+    <mat-icon color="warn">error_outline</mat-icon>
+
+    <h3>Something went wrong</h3>
+    <p>{{ errorMessage }}</p>
+
+    <button mat-flat-button color="primary" (click)="retry()">
+      Try Again
+    </button>
+  </div>
+
+} @else if (dashboardData) {
+
+  <div class="dashboard">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p>Welcome back! Here's what's happening in your school.</p>
+      </div>
+
+      <button mat-flat-button color="primary">
+        <mat-icon>download</mat-icon>
+        Download Report
+      </button>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+
+      @for (stat of dashboardData.stats; track stat.title) {
+
+        <mat-card class="stat-card">
+          <mat-card-content>
+
+            <div class="stat-top">
+
+              <div class="stat-info">
+                <span>{{ stat.title }}</span>
+
+                <h2>
+                  @if (stat.title === 'Attendance Rate') {
+                    {{ stat.value }}%
+                  } @else {
+                    {{ stat.value | number }}
+                  }
+                </h2>
+
+                <small>{{ stat.change }}</small>
+              </div>
+
+              <div class="stat-icon" [ngClass]="stat.color">
+                <mat-icon>{{ stat.icon }}</mat-icon>
+              </div>
+
+            </div>
+
+          </mat-card-content>
+        </mat-card>
+
+      } @empty {
+        <p>No statistics available.</p>
+      }
+
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+
+      <!-- Enrollment -->
+      <mat-card class="dashboard-card">
+
+        <mat-card-header>
+          <mat-card-title>Student Enrollment</mat-card-title>
+          <mat-card-subtitle>
+            Monthly admission overview
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+
+          @if (dashboardData.enrollmentData.length > 0) {
+
+            <div class="chart-container">
+
+              @for (
+                item of dashboardData.enrollmentData;
+                track item.month
+              ) {
+
+                <div class="bar-group">
+
+                  <span class="bar-value">
+                    {{ item.students }}
+                  </span>
+
+                  <div class="bar-wrapper">
+                    <div
+                      class="bar"
+                      [style.height]="getBarHeight(item.students)">
+                    </div>
+                  </div>
+
+                  <span class="bar-label">
+                    {{ item.month }}
+                  </span>
+
+                </div>
+
+              }
+
+            </div>
+
+          } @else {
+            <p class="empty-message">
+              No enrollment data available.
+            </p>
+          }
+
+        </mat-card-content>
+
+      </mat-card>
+
+      <!-- Attendance -->
+      <mat-card class="dashboard-card">
+
+        <mat-card-header>
+          <mat-card-title>Attendance Overview</mat-card-title>
+          <mat-card-subtitle>
+            Today's attendance summary
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <div class="attendance-content">
+
+            <div
+              class="attendance-circle"
+              [style.background]="
+                'conic-gradient(#16a34a 0% ' +
+                attendancePercentage +
+                '%, #ef4444 ' +
+                attendancePercentage +
+                '% 100%)'
+              ">
+
+              <div class="circle-inner">
+                <h2>{{ attendancePercentage }}%</h2>
+                <span>Present</span>
+              </div>
+
+            </div>
+
+            <div class="attendance-details">
+
+              <div class="attendance-item">
+                <span class="dot present"></span>
+                <span>Present</span>
+                <strong>
+                  {{ dashboardData.attendance.present }}
+                </strong>
+              </div>
+
+              <div class="attendance-item">
+                <span class="dot absent"></span>
+                <span>Absent</span>
+                <strong>
+                  {{ dashboardData.attendance.absent }}
+                </strong>
+              </div>
+
+              <div class="attendance-item">
+                <span class="dot leave"></span>
+                <span>On Leave</span>
+                <strong>
+                  {{ dashboardData.attendance.leave }}
+                </strong>
+              </div>
+
+            </div>
+
+          </div>
+
+        </mat-card-content>
+
+      </mat-card>
+
+    </div>
+
+    <!-- Recent Students -->
+    <mat-card class="dashboard-card recent-card">
+
+      <mat-card-header>
+        <mat-card-title>Recent Admissions</mat-card-title>
+        <mat-card-subtitle>
+          Recently registered students
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+
+        @if (dashboardData.recentStudents.length > 0) {
+
+          <div class="table-responsive">
+
+            <table>
+
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Student Name</th>
+                  <th>Class</th>
+                  <th>Admission Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @for (
+                  student of dashboardData.recentStudents;
+                  track student.id
+                ) {
+
+                  <tr>
+                    <td>#{{ student.id }}</td>
+
+                    <td class="student-name">
+                      {{ student.name }}
+                    </td>
+
+                    <td>{{ student.class }}</td>
+
+                    <td>
+                      {{ student.admissionDate | date:'dd MMM yyyy' }}
+                    </td>
+
+                    <td>
+                      <span
+                        class="status"
+                        [ngClass]="student.status.toLowerCase()">
+                        {{ student.status }}
+                      </span>
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        } @else {
+          <p class="empty-message">
+            No recent admissions found.
+          </p>
+        }
+
+      </mat-card-content>
+
+    </mat-card>
+
+  </div>
+}

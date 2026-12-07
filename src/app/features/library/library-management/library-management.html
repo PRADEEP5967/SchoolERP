@@ -1,0 +1,481 @@
+
+<div class="library-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">SCHOOL OPERATIONS</span>
+      <h1>Library Management</h1>
+      <p>Manage books, student issues and book returns.</p>
+    </div>
+
+    <button class="primary-btn" type="button" (click)="openAddBookForm()">
+      ＋ Add New Book
+    </button>
+  </div>
+
+  @if (isLoading) {
+    <div class="state-card">
+      <div class="loader"></div>
+      <p>Loading library...</p>
+    </div>
+  } @else if (errorMessage) {
+    <div class="state-card error">
+      <h3>Unable to load library</h3>
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadData()">Try Again</button>
+    </div>
+  } @else {
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon purple">▤</div>
+        <div>
+          <span>Total Book Copies</span>
+          <strong>{{ totalBooks }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">✓</div>
+        <div>
+          <span>Available Copies</span>
+          <strong>{{ availableBooks }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon blue">↗</div>
+        <div>
+          <span>Currently Issued</span>
+          <strong>{{ issuedBooks }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">!</div>
+        <div>
+          <span>Overdue Books</span>
+          <strong>{{ overdueBooks }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button
+        type="button"
+        [class.active]="activeTab === 'books'"
+        (click)="setTab('books')">
+        Book Inventory
+      </button>
+
+      <button
+        type="button"
+        [class.active]="activeTab === 'issues'"
+        (click)="setTab('issues')">
+        Issued Books
+      </button>
+    </div>
+
+    @if (activeTab === 'books') {
+      <section class="content-card">
+        <div class="section-heading">
+          <div>
+            <h2>Book Inventory</h2>
+            <p>Manage your library collection.</p>
+          </div>
+
+          <button class="secondary-btn" type="button" (click)="openIssueForm()">
+            ↗ Issue a Book
+          </button>
+        </div>
+
+        <div class="filters">
+          <input
+            type="search"
+            placeholder="Search title, author or ISBN..."
+            [(ngModel)]="searchText">
+
+          <select [(ngModel)]="categoryFilter">
+            <option value="All">All Categories</option>
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+
+          <select [(ngModel)]="bookStatusFilter">
+            <option value="All">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Book Details</th>
+                <th>ISBN</th>
+                <th>Category</th>
+                <th>Shelf</th>
+                <th>Total Copies</th>
+                <th>Available</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (book of filteredBooks; track book.id) {
+                <tr>
+                  <td>
+                    <div class="book-title">{{ book.title }}</div>
+                    <div class="sub-text">{{ book.author }}</div>
+                  </td>
+                  <td>{{ book.isbn }}</td>
+                  <td>{{ book.category }}</td>
+                  <td>{{ book.shelfNumber }}</td>
+                  <td>{{ book.totalCopies }}</td>
+                  <td>
+                    <span class="availability"
+                      [class.low]="book.availableCopies === 0">
+                      {{ book.availableCopies }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status"
+                      [class.active]="book.status === 'Active'"
+                      [class.inactive]="book.status === 'Inactive'">
+                      {{ book.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="actions">
+                      <button
+                        type="button"
+                        title="Edit book"
+                        (click)="openEditBookForm(book)">✎</button>
+
+                      <button
+                        type="button"
+                        title="Issue book"
+                        [disabled]="book.status !== 'Active' || book.availableCopies <= 0"
+                        (click)="openIssueForm(book)">↗</button>
+
+                      <button
+                        type="button"
+                        class="delete-action"
+                        title="Delete book"
+                        (click)="deleteBook(book)">×</button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8" class="empty-cell">No books found.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          Showing {{ filteredBooks.length }} of {{ books.length }} books
+        </div>
+      </section>
+    }
+
+    @if (activeTab === 'issues') {
+      <section class="content-card">
+        <div class="section-heading">
+          <div>
+            <h2>Issued Books</h2>
+            <p>Track borrowed books and process returns.</p>
+          </div>
+
+          <button class="secondary-btn" type="button" (click)="openIssueForm()">
+            ＋ Issue a Book
+          </button>
+        </div>
+
+        <div class="filters issue-filters">
+          <select [(ngModel)]="issueStatusFilter">
+            <option value="All">All Issue Statuses</option>
+            <option value="Issued">Issued</option>
+            <option value="Overdue">Overdue</option>
+            <option value="Returned">Returned</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th>Student</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Return Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (issue of filteredIssues; track issue.id) {
+                <tr>
+                  <td class="book-title">{{ getBookName(issue.bookId) }}</td>
+                  <td>{{ getStudentName(issue.studentId) }}</td>
+                  <td>{{ issue.issueDate | date:'dd MMM yyyy' }}</td>
+                  <td>{{ issue.dueDate | date:'dd MMM yyyy' }}</td>
+                  <td>
+                    {{ issue.returnDate ? (issue.returnDate | date:'dd MMM yyyy') : '—' }}
+                  </td>
+                  <td>
+                    <span class="status"
+                      [ngClass]="getIssueStatus(issue).toLowerCase()">
+                      {{ getIssueStatus(issue) }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (issue.status === 'Issued') {
+                      <button
+                        type="button"
+                        class="return-btn"
+                        (click)="returnBook(issue)">
+                        Return Book
+                      </button>
+                    } @else {
+                      <span class="returned-label">Completed</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="empty-cell">
+                    No issue records found.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          Showing {{ filteredIssues.length }} of {{ issues.length }} issue records
+        </div>
+      </section>
+    }
+  }
+
+  @if (isBookFormOpen) {
+    <div class="modal-backdrop" (click)="isBookFormOpen = false">
+      <section
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="book-modal-title"
+        (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <h2 id="book-modal-title">
+              {{ isEditMode ? 'Edit Book' : 'Add New Book' }}
+            </h2>
+            <p>Enter the book information.</p>
+          </div>
+
+          <button type="button" class="close-btn"
+            (click)="isBookFormOpen = false">×</button>
+        </div>
+
+        <form (ngSubmit)="saveBook()" #bookNgForm="ngForm">
+          <div class="form-grid">
+
+            <div class="form-group full">
+              <label>Book Title *</label>
+              <input
+                name="title"
+                [(ngModel)]="bookForm.title"
+                required
+                maxlength="150"
+                placeholder="Enter book title">
+            </div>
+
+            <div class="form-group">
+              <label>ISBN *</label>
+              <input
+                name="isbn"
+                [(ngModel)]="bookForm.isbn"
+                required
+                placeholder="Enter ISBN">
+            </div>
+
+            <div class="form-group">
+              <label>Author *</label>
+              <input
+                name="author"
+                [(ngModel)]="bookForm.author"
+                required
+                placeholder="Enter author name">
+            </div>
+
+            <div class="form-group">
+              <label>Category *</label>
+              <select name="category" [(ngModel)]="bookForm.category">
+                <option>Programming</option>
+                <option>Computer Science</option>
+                <option>Mathematics</option>
+                <option>Science</option>
+                <option>Literature</option>
+                <option>Fiction</option>
+                <option>History</option>
+                <option>Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Publisher</label>
+              <input
+                name="publisher"
+                [(ngModel)]="bookForm.publisher"
+                placeholder="Enter publisher">
+            </div>
+
+            <div class="form-group">
+              <label>Total Copies *</label>
+              <input
+                type="number"
+                name="totalCopies"
+                [(ngModel)]="bookForm.totalCopies"
+                min="1"
+                step="1"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label>Shelf Number *</label>
+              <input
+                name="shelfNumber"
+                [(ngModel)]="bookForm.shelfNumber"
+                required
+                placeholder="Example: A-101">
+            </div>
+
+            <div class="form-group full">
+              <label>Status</label>
+              <select name="status" [(ngModel)]="bookForm.status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+
+          </div>
+
+          @if (bookError) {
+            <div class="form-error">{{ bookError }}</div>
+          }
+
+          <div class="modal-actions">
+            <button type="button" class="cancel-btn"
+              (click)="isBookFormOpen = false">Cancel</button>
+
+            <button type="submit" class="primary-btn"
+              [disabled]="bookNgForm.invalid">
+              {{ isEditMode ? 'Save Changes' : 'Add Book' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (isIssueFormOpen) {
+    <div class="modal-backdrop" (click)="isIssueFormOpen = false">
+      <section
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="issue-modal-title"
+        (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <h2 id="issue-modal-title">Issue a Book</h2>
+            <p>Assign an available book to a student.</p>
+          </div>
+
+          <button type="button" class="close-btn"
+            (click)="isIssueFormOpen = false">×</button>
+        </div>
+
+        <form (ngSubmit)="saveIssue()" #issueNgForm="ngForm">
+
+          <div class="form-group">
+            <label>Select Book *</label>
+            <select name="bookId" [(ngModel)]="issueForm.bookId" required>
+              <option [ngValue]="0" disabled>Select a book</option>
+              @for (book of books; track book.id) {
+                @if (book.status === 'Active' && book.availableCopies > 0) {
+                  <option [ngValue]="book.id">
+                    {{ book.title }} ({{ book.availableCopies }} available)
+                  </option>
+                }
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Select Student *</label>
+            <select name="studentId" [(ngModel)]="issueForm.studentId" required>
+              <option [ngValue]="0" disabled>Select a student</option>
+              @for (student of students; track student.id) {
+                @if (student.status === 'Active') {
+                  <option [ngValue]="student.id">
+                    {{ student.firstName }} {{ student.lastName }}
+                    ({{ student.admissionNumber }})
+                  </option>
+                }
+              }
+            </select>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Issue Date *</label>
+              <input
+                type="date"
+                name="issueDate"
+                [(ngModel)]="issueForm.issueDate"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label>Due Date *</label>
+              <input
+                type="date"
+                name="dueDate"
+                [(ngModel)]="issueForm.dueDate"
+                [min]="issueForm.issueDate"
+                required>
+            </div>
+          </div>
+
+          @if (issueError) {
+            <div class="form-error">{{ issueError }}</div>
+          }
+
+          <div class="modal-actions">
+            <button type="button" class="cancel-btn"
+              (click)="isIssueFormOpen = false">Cancel</button>
+
+            <button type="submit" class="primary-btn"
+              [disabled]="issueNgForm.invalid">
+              Confirm Issue
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+</div>

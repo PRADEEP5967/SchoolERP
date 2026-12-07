@@ -1,0 +1,305 @@
+
+<div class="announcements-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">SCHOOL COMMUNICATION</span>
+      <h1>Announcements</h1>
+      <p>Create and manage important school announcements.</p>
+    </div>
+
+    <button class="primary-btn" type="button" (click)="openAddForm()">
+      <span>＋</span> Create Announcement
+    </button>
+  </div>
+
+  @if (isLoading) {
+    <div class="state-card">
+      <div class="loader"></div>
+      <p>Loading announcements...</p>
+    </div>
+  } @else if (errorMessage) {
+    <div class="state-card error">
+      <h3>Something went wrong</h3>
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadAnnouncements()">Try Again</button>
+    </div>
+  } @else {
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon purple">▤</div>
+        <div>
+          <span>Total Announcements</span>
+          <strong>{{ totalAnnouncements }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">✓</div>
+        <div>
+          <span>Published</span>
+          <strong>{{ publishedCount }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">◷</div>
+        <div>
+          <span>Drafts</span>
+          <strong>{{ draftCount }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon blue">●</div>
+        <div>
+          <span>Unread</span>
+          <strong>{{ unreadCount }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <section class="content-card">
+
+      <div class="section-heading">
+        <div>
+          <h2>All Announcements</h2>
+          <p>Manage your school notices and updates</p>
+        </div>
+        <span class="result-count">
+          {{ filteredAnnouncements.length }} results
+        </span>
+      </div>
+
+      <div class="filters">
+        <input
+          type="search"
+          placeholder="Search announcements..."
+          [(ngModel)]="searchText">
+
+        <select [(ngModel)]="audienceFilter">
+          <option value="All">All Audiences</option>
+          <option value="Everyone">Everyone</option>
+          <option value="Students">Students</option>
+          <option value="Teachers">Teachers</option>
+          <option value="Parents">Parents</option>
+        </select>
+
+        <select [(ngModel)]="priorityFilter">
+          <option value="All">All Priorities</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+
+        <select [(ngModel)]="statusFilter">
+          <option value="All">All Statuses</option>
+          <option value="Published">Published</option>
+          <option value="Draft">Draft</option>
+        </select>
+      </div>
+
+      <div class="announcement-list">
+        @for (item of filteredAnnouncements; track item.id) {
+          <article class="announcement-item">
+
+            <div class="announcement-main">
+              <div class="announcement-top">
+                <div class="announcement-title">
+                  <h3>{{ item.title }}</h3>
+
+                  @if (!item.isRead) {
+                    <span class="unread-dot" title="Unread"></span>
+                  }
+                </div>
+
+                <div class="badges">
+                  <span class="priority"
+                    [ngClass]="item.priority.toLowerCase()">
+                    {{ item.priority }} Priority
+                  </span>
+
+                  <span class="publish-status"
+                    [class.published]="item.isPublished"
+                    [class.draft]="!item.isPublished">
+                    {{ item.isPublished ? 'Published' : 'Draft' }}
+                  </span>
+                </div>
+              </div>
+
+              <p class="announcement-message">{{ item.message }}</p>
+
+              <div class="announcement-meta">
+                <span>Audience: <strong>{{ item.audience }}</strong></span>
+                <span>Publish: <strong>{{ item.publishDate | date:'dd MMM yyyy' }}</strong></span>
+                <span>Expires: <strong>{{ item.expiryDate | date:'dd MMM yyyy' }}</strong></span>
+                <span>{{ item.isRead ? 'Read' : 'Unread' }}</span>
+              </div>
+            </div>
+
+            <div class="announcement-actions">
+              <button
+                type="button"
+                class="action-btn"
+                title="Edit"
+                (click)="openEditForm(item)">
+                ✎
+              </button>
+
+              <button
+                type="button"
+                class="action-btn"
+                title="Toggle read status"
+                (click)="toggleRead(item)">
+                {{ item.isRead ? '◉' : '○' }}
+              </button>
+
+              <button
+                type="button"
+                class="action-btn publish-action"
+                [title]="item.isPublished ? 'Move to draft' : 'Publish'"
+                (click)="togglePublish(item)">
+                {{ item.isPublished ? '↶' : '↗' }}
+              </button>
+
+              <button
+                type="button"
+                class="action-btn delete-action"
+                title="Delete"
+                (click)="deleteAnnouncement(item)">
+                ×
+              </button>
+            </div>
+
+          </article>
+        } @empty {
+          <div class="empty-state">
+            <div class="empty-icon">▤</div>
+            <h3>No announcements found</h3>
+            <p>Try changing your filters or create a new announcement.</p>
+            <button type="button" class="primary-btn" (click)="openAddForm()">
+              Create Announcement
+            </button>
+          </div>
+        }
+      </div>
+
+    </section>
+  }
+
+  @if (isFormOpen) {
+    <div class="modal-backdrop" (click)="closeForm()">
+      <section
+        class="announcement-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="announcement-modal-title"
+        (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <h2 id="announcement-modal-title">
+              {{ isEditMode ? 'Edit Announcement' : 'Create Announcement' }}
+            </h2>
+            <p>Enter the announcement details below.</p>
+          </div>
+
+          <button
+            type="button"
+            class="close-btn"
+            aria-label="Close"
+            (click)="closeForm()">×</button>
+        </div>
+
+        <form (ngSubmit)="saveAnnouncement()" #announcementForm="ngForm">
+
+          <div class="form-group">
+            <label for="announcementTitle">Announcement Title *</label>
+            <input
+              id="announcementTitle"
+              type="text"
+              name="title"
+              [(ngModel)]="form.title"
+              maxlength="100"
+              required
+              placeholder="Enter announcement title">
+          </div>
+
+          <div class="form-group">
+            <label for="announcementMessage">Message *</label>
+            <textarea
+              id="announcementMessage"
+              name="message"
+              [(ngModel)]="form.message"
+              rows="5"
+              maxlength="1000"
+              required
+              placeholder="Write your announcement..."></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="audience">Target Audience *</label>
+              <select id="audience" name="audience" [(ngModel)]="form.audience">
+                <option value="Everyone">Everyone</option>
+                <option value="Students">Students</option>
+                <option value="Teachers">Teachers</option>
+                <option value="Parents">Parents</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="priority">Priority *</label>
+              <select id="priority" name="priority" [(ngModel)]="form.priority">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="publishDate">Publish Date *</label>
+              <input
+                id="publishDate"
+                type="date"
+                name="publishDate"
+                [(ngModel)]="form.publishDate"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label for="expiryDate">Expiry Date *</label>
+              <input
+                id="expiryDate"
+                type="date"
+                name="expiryDate"
+                [(ngModel)]="form.expiryDate"
+                [min]="form.publishDate"
+                required>
+            </div>
+          </div>
+
+          @if (formError) {
+            <div class="form-error">{{ formError }}</div>
+          }
+
+          <div class="modal-actions">
+            <button type="button" class="cancel-btn" (click)="closeForm()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="primary-btn"
+              [disabled]="announcementForm.invalid">
+              {{ isEditMode ? 'Save Changes' : 'Save as Draft' }}
+            </button>
+          </div>
+
+        </form>
+      </section>
+    </div>
+  }
+
+</div>

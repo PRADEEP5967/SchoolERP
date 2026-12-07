@@ -1,0 +1,31 @@
+<div class="confirm-dialog">
+
+  <div class="dialog-icon">
+    <mat-icon>delete_outline</mat-icon>
+  </div>
+
+  <h2>{{ data.title }}</h2>
+
+  <p>{{ data.message }}</p>
+
+  <div class="dialog-actions">
+
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="onCancel()">
+      {{ data.cancelText }}
+    </button>
+
+    <button
+      mat-flat-button
+      color="warn"
+      type="button"
+      (click)="onConfirm()">
+      <mat-icon>delete</mat-icon>
+      {{ data.confirmText }}
+    </button>
+
+  </div>
+
+</div>

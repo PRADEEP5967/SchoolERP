@@ -1,0 +1,581 @@
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font-family: 'Inter', 'Roboto', sans-serif;
+  color: #1e293b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+// ==============================
+// Loading State
+// ==============================
+
+.loading-container {
+  min-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #fff;
+  border-radius: 16px;
+
+  .loading-icon {
+    font-size: 42px;
+    width: 42px;
+    height: 42px;
+    color: #2563eb;
+    animation: loading-rotate 1.5s linear infinite;
+  }
+
+  p {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0;
+  }
+}
+
+@keyframes loading-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ==============================
+// Error State
+// ==============================
+
+.error-container {
+  min-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px;
+  background: #fff;
+  border-radius: 16px;
+
+  mat-icon {
+    width: 55px;
+    height: 55px;
+    font-size: 55px;
+    color: #ef4444;
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    color: #1e293b;
+  }
+
+  p {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 22px;
+  }
+
+  button {
+    border-radius: 8px;
+    padding: 0 22px;
+    min-height: 42px;
+  }
+}
+
+// ==============================
+// Dashboard Layout
+// ==============================
+
+.dashboard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 4px 0 30px;
+}
+
+// ==============================
+// Page Header
+// ==============================
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  h1 {
+    font-size: clamp(24px, 3vw, 30px);
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    color: #0f172a;
+    margin: 0 0 7px;
+  }
+
+  p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+  }
+
+  button {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    mat-icon {
+      margin-right: 6px;
+    }
+  }
+}
+
+// ==============================
+// Statistics Cards
+// ==============================
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stat-card {
+  border: 1px solid #e8edf4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  mat-card-content {
+    padding: 20px;
+  }
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.stat-info {
+  min-width: 0;
+
+  span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    font-size: clamp(23px, 2.5vw, 29px);
+    font-weight: 750;
+    color: #0f172a;
+    letter-spacing: -0.8px;
+    margin: 0 0 9px;
+  }
+
+  small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #16a34a;
+  }
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+
+  mat-icon {
+    font-size: 25px;
+    width: 25px;
+    height: 25px;
+  }
+
+  &.blue {
+    color: #2563eb;
+    background: #eff6ff;
+  }
+
+  &.purple {
+    color: #9333ea;
+    background: #faf5ff;
+  }
+
+  &.orange {
+    color: #ea580c;
+    background: #fff7ed;
+  }
+
+  &.green {
+    color: #16a34a;
+    background: #f0fdf4;
+  }
+}
+
+// ==============================
+// Charts Grid
+// ==============================
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.dashboard-card {
+  min-width: 0;
+  border: 1px solid #e8edf4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035) !important;
+
+  mat-card-header {
+    padding: 20px 20px 10px;
+  }
+
+  mat-card-title {
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  mat-card-subtitle {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 6px;
+  }
+
+  mat-card-content {
+    padding: 20px;
+  }
+}
+
+// ==============================
+// Enrollment Chart
+// ==============================
+
+.chart-container {
+  height: 235px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 20px 0 0;
+  overflow-x: auto;
+}
+
+.bar-group {
+  flex: 1;
+  min-width: 24px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.bar-value {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.bar-wrapper {
+  width: 100%;
+  height: 155px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar {
+  width: min(28px, 75%);
+  min-height: 4px;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+  transition: height 0.5s ease, filter 0.2s ease;
+
+  &:hover {
+    filter: brightness(1.12);
+  }
+}
+
+.bar-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+// ==============================
+// Attendance Chart
+// ==============================
+
+.attendance-content {
+  min-height: 235px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 25px;
+}
+
+.attendance-circle {
+  width: 165px;
+  height: 165px;
+  min-width: 165px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.08);
+}
+
+.circle-inner {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  h2 {
+    font-size: 27px;
+    font-weight: 750;
+    color: #0f172a;
+    margin: 0 0 5px;
+  }
+
+  span {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+}
+
+.attendance-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 125px;
+}
+
+.attendance-item {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 9px;
+
+  span:not(.dot) {
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  strong {
+    font-size: 13px;
+    color: #1e293b;
+  }
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+
+  &.present {
+    background: #16a34a;
+  }
+
+  &.absent {
+    background: #ef4444;
+  }
+
+  &.leave {
+    background: #f59e0b;
+  }
+}
+
+// ==============================
+// Recent Admissions Table
+// ==============================
+
+.recent-card {
+  width: 100%;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+  }
+
+  thead {
+    background: #f8fafc;
+
+    th {
+      padding: 14px 16px;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.2s ease;
+
+      &:hover {
+        background: #f8fafc;
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    td {
+      padding: 15px 16px;
+      font-size: 13px;
+      color: #475569;
+      white-space: nowrap;
+    }
+  }
+}
+
+.student-name {
+  font-weight: 650;
+  color: #1e293b !important;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 650;
+
+  &.active {
+    color: #15803d;
+    background: #dcfce7;
+  }
+
+  &.pending {
+    color: #b45309;
+    background: #fef3c7;
+  }
+}
+
+.empty-message {
+  padding: 25px 10px;
+  color: #94a3b8;
+  font-size: 13px;
+  text-align: center;
+}
+
+// ==============================
+// Responsive Design
+// ==============================
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard {
+    gap: 16px;
+  }
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+
+    button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .stat-card mat-card-content {
+    padding: 16px;
+  }
+
+  .charts-grid {
+    gap: 14px;
+  }
+
+  .dashboard-card {
+    mat-card-header {
+      padding: 16px 16px 8px;
+    }
+
+    mat-card-content {
+      padding: 16px;
+    }
+  }
+
+  .attendance-content {
+    justify-content: center;
+    gap: 25px;
+  }
+
+  .attendance-circle {
+    width: 145px;
+    height: 145px;
+    min-width: 145px;
+  }
+
+  .circle-inner {
+    width: 110px;
+    height: 110px;
+  }
+
+  .chart-container {
+    gap: 8px;
+  }
+}

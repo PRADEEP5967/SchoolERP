@@ -1,0 +1,64 @@
+
+{
+  "fees": [
+    {
+      "id": 1,
+      "studentId": 1,
+      "feeType": "Tuition Fee",
+      "academicYear": "2026-2027",
+      "totalAmount": 30000,
+      "paidAmount": 15000,
+      "dueDate": "2026-12-20",
+      "createdAt": "2026-04-01"
+    },
+    {
+      "id": 2,
+      "studentId": 2,
+      "feeType": "Tuition Fee",
+      "academicYear": "2026-2027",
+      "totalAmount": 30000,
+      "paidAmount": 30000,
+      "dueDate": "2026-12-20",
+      "createdAt": "2026-04-01"
+    },
+    {
+      "id": 3,
+      "studentId": 3,
+      "feeType": "Transport Fee",
+      "academicYear": "2026-2027",
+      "totalAmount": 12000,
+      "paidAmount": 4000,
+      "dueDate": "2026-11-30",
+      "createdAt": "2026-04-01"
+    }
+  ],
+  "payments": [
+    {
+      "id": 1,
+      "feeRecordId": 1,
+      "amount": 15000,
+      "paymentDate": "2026-07-10",
+      "paymentMethod": "UPI",
+      "transactionId": "UPI-10001",
+      "remarks": "First installment"
+    },
+    {
+      "id": 2,
+      "feeRecordId": 2,
+      "amount": 30000,
+      "paymentDate": "2026-08-05",
+      "paymentMethod": "Bank Transfer",
+      "transactionId": "BNK-10002",
+      "remarks": "Full payment"
+    },
+    {
+      "id": 3,
+      "feeRecordId": 3,
+      "amount": 4000,
+      "paymentDate": "2026-06-15",
+      "paymentMethod": "Cash",
+      "transactionId": "CASH-10003",
+      "remarks": "First installment"
+    }
+  ]
+}

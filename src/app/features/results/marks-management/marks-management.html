@@ -1,0 +1,279 @@
+
+@if (isLoading) {
+  <div class="state-container">
+    <mat-icon>hourglass_top</mat-icon>
+    <h3>Loading marks data...</h3>
+  </div>
+} @else if (errorMessage && !exams.length) {
+  <div class="state-container error">
+    <mat-icon>error_outline</mat-icon>
+    <h3>Unable to load data</h3>
+    <p>{{ errorMessage }}</p>
+    <button mat-flat-button color="primary" (click)="retry()">
+      Try Again
+    </button>
+  </div>
+} @else {
+  <main class="marks-page">
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">ACADEMIC MANAGEMENT</span>
+        <h1>Marks Entry & Results</h1>
+        <p>Enter student marks and review examination performance.</p>
+      </div>
+      <div class="header-icon">
+        <mat-icon>grading</mat-icon>
+      </div>
+    </header>
+
+    <section class="selection-card">
+      <div class="section-heading">
+        <div>
+          <h2>Select Examination</h2>
+          <p>Choose an exam and its subject timetable entry.</p>
+        </div>
+      </div>
+
+      <div class="selection-grid">
+        <label>
+          Examination
+          <select
+            [(ngModel)]="selectedExamId"
+            (ngModelChange)="onExamChange()">
+            <option [ngValue]="null">Select examination</option>
+            @for (exam of exams; track exam.id) {
+              <option [ngValue]="exam.id">
+                {{ exam.name }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Subject Schedule
+          <select
+            [(ngModel)]="selectedScheduleId"
+            (ngModelChange)="onScheduleChange()"
+            [disabled]="selectedExamId === null">
+            <option [ngValue]="null">Select subject schedule</option>
+            @for (schedule of availableSchedules; track schedule.id) {
+              <option [ngValue]="schedule.id">
+                {{ schedule.className }}-{{ schedule.section }}
+                | {{ getSubjectName(schedule.subjectId) }}
+                | {{ schedule.examDate | date:'dd MMM' }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (selectedSchedule; as schedule) {
+        <div class="schedule-info">
+          <div>
+            <span>Class</span>
+            <strong>{{ schedule.className }} - {{ schedule.section }}</strong>
+          </div>
+          <div>
+            <span>Exam Date</span>
+            <strong>{{ schedule.examDate | date:'dd MMM yyyy' }}</strong>
+          </div>
+          <div>
+            <span>Maximum Marks</span>
+            <strong>{{ schedule.maxMarks }}</strong>
+          </div>
+          <div>
+            <span>Passing Marks</span>
+            <strong>{{ schedule.passingMarks }}</strong>
+          </div>
+        </div>
+      }
+    </section>
+
+    @if (selectedSchedule) {
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span>Total Students</span>
+          <strong>{{ totalStudents }}</strong>
+        </article>
+        <article class="stat-card">
+          <span>Marks Entered</span>
+          <strong>{{ enteredCount }}</strong>
+        </article>
+        <article class="stat-card">
+          <span>Passed</span>
+          <strong class="passed">{{ passedCount }}</strong>
+        </article>
+        <article class="stat-card">
+          <span>Failed</span>
+          <strong class="failed">{{ failedCount }}</strong>
+        </article>
+      </section>
+
+      <section class="content-card">
+        <div class="section-heading">
+          <div>
+            <h2>Student Marks Entry</h2>
+            <p>Enter marks for every active student in this class.</p>
+          </div>
+          <span class="entry-count">
+            {{ enteredCount }} / {{ totalStudents }} entered
+          </span>
+        </div>
+
+        @if (rows.length === 0) {
+          <div class="empty-state">
+            <mat-icon>person_search</mat-icon>
+            <h3>No active students found</h3>
+            <p>Check the selected class and section in Student Management.</p>
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>STUDENT</th>
+                  <th>ADMISSION NO.</th>
+                  <th>OBTAINED MARKS</th>
+                  <th>REMARKS</th>
+                  <th>RESULT</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows; track row.student.id) {
+                  <tr>
+                    <td>
+                      <strong>
+                        {{ row.student.firstName }} {{ row.student.lastName }}
+                      </strong>
+                    </td>
+                    <td>{{ row.student.admissionNumber }}</td>
+                    <td>
+                      <div class="marks-input">
+                        <input
+                          type="number"
+                          [(ngModel)]="row.obtainedMarks"
+                          [name]="'marks-' + row.student.id"
+                          min="0"
+                          [max]="selectedSchedule.maxMarks"
+                          placeholder="Enter marks"
+                        />
+                        <span>/ {{ selectedSchedule.maxMarks }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        class="remarks-input"
+                        [(ngModel)]="row.remarks"
+                        [name]="'remarks-' + row.student.id"
+                        placeholder="Optional remarks"
+                      />
+                    </td>
+                    <td>
+                      @if (row.obtainedMarks !== null &&
+                           row.obtainedMarks >= 0 &&
+                           row.obtainedMarks <= selectedSchedule.maxMarks) {
+                        <span
+                          class="result-badge"
+                          [class.pass]="row.obtainedMarks >= selectedSchedule.passingMarks"
+                          [class.fail]="row.obtainedMarks < selectedSchedule.passingMarks">
+                          {{ getResult(row.obtainedMarks, selectedSchedule.passingMarks) }}
+                        </span>
+                      } @else {
+                        <span class="not-entered">Not entered</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="save-area">
+            <p>All students must have valid marks before saving.</p>
+            <button mat-flat-button color="primary"
+              [disabled]="isSaving || enteredCount !== totalStudents"
+              (click)="saveMarks()">
+              <mat-icon>save</mat-icon>
+              {{ isSaving ? 'Saving...' : 'Save Marks' }}
+            </button>
+          </div>
+        }
+      </section>
+
+      @if (successMessage) {
+        <div class="message success">
+          <mat-icon>check_circle</mat-icon>
+          {{ successMessage }}
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="message error-message">
+          <mat-icon>error_outline</mat-icon>
+          {{ errorMessage }}
+        </div>
+      }
+
+      <section class="content-card results-card">
+        <div class="section-heading">
+          <div>
+            <h2>Saved Student Results</h2>
+            <p>Calculated grades and percentages for this subject.</p>
+          </div>
+        </div>
+
+        @if (results.length === 0) {
+          <div class="empty-state">
+            <mat-icon>assessment</mat-icon>
+            <h3>No results available</h3>
+            <p>Save student marks to see results here.</p>
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>STUDENT</th>
+                  <th>MARKS</th>
+                  <th>PERCENTAGE</th>
+                  <th>GRADE</th>
+                  <th>RESULT</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (mark of results; track mark.id) {
+                  <tr>
+                    <td><strong>{{ getStudentName(mark.studentId) }}</strong></td>
+                    <td>{{ mark.obtainedMarks }} / {{ selectedSchedule.maxMarks }}</td>
+                    <td>
+                      {{ getPercentage(mark.obtainedMarks, selectedSchedule.maxMarks) | number:'1.1-1' }}%
+                    </td>
+                    <td>
+                      <span class="grade">
+                        {{ getGrade(getPercentage(mark.obtainedMarks, selectedSchedule.maxMarks)) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        class="result-badge"
+                        [class.pass]="getResult(mark.obtainedMarks, selectedSchedule.passingMarks) === 'Pass'"
+                        [class.fail]="getResult(mark.obtainedMarks, selectedSchedule.passingMarks) === 'Fail'">
+                        {{ getResult(mark.obtainedMarks, selectedSchedule.passingMarks) }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    } @else {
+      <div class="empty-state selection-empty">
+        <mat-icon>assignment</mat-icon>
+        <h3>Select an examination schedule</h3>
+        <p>Choose an examination and subject timetable to start entering marks.</p>
+      </div>
+    }
+  </main>
+}

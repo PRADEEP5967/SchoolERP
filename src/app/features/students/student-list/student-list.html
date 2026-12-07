@@ -1,0 +1,231 @@
+
+@if (isLoading) {
+  <div class="state-container">
+    <mat-icon class="loading-icon">hourglass_top</mat-icon>
+    <h3>Loading students...</h3>
+    <p>Please wait while student records are loading.</p>
+  </div>
+}
+@else if (errorMessage) {
+  <div class="state-container error-state">
+    <mat-icon>error_outline</mat-icon>
+    <h3>Something went wrong</h3>
+    <p>{{ errorMessage }}</p>
+    <button mat-flat-button color="primary" (click)="retry()">
+      Try Again
+    </button>
+  </div>
+}
+@else {
+  <div class="students-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1>Students</h1>
+        <p>Manage student records and admission details.</p>
+      </div>
+<button
+  mat-flat-button
+  color="primary"
+  routerLink="/students/new">
+
+  <mat-icon>person_add</mat-icon>
+  Add Student
+
+</button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+
+      <div class="summary-card">
+        <div class="summary-icon blue">
+          <mat-icon>groups</mat-icon>
+        </div>
+        <div>
+          <span>Total Students</span>
+          <h2>{{ students.length }}</h2>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon green">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div>
+          <span>Active Students</span>
+          <h2>
+            {{ students.filter(s => s.status === 'Active').length }}
+          </h2>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon orange">
+          <mat-icon>pending_actions</mat-icon>
+        </div>
+        <div>
+          <span>Pending Admissions</span>
+          <h2>{{ students.filter(s => s.status === 'Pending').length }}</h2>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Student Table -->
+    <div class="table-card">
+
+      <div class="table-heading">
+        <div>
+          <h2>All Students</h2>
+          <p>View and manage registered students.</p>
+        </div>
+        <span class="total-badge">
+          {{ filteredStudents.length }} Records
+        </span>
+      </div>
+
+      <!-- Search and Filters -->
+      <div class="filter-toolbar">
+
+        <div class="search-box">
+          <mat-icon>search</mat-icon>
+          <input
+            type="text"
+            placeholder="Search name, admission no. or email..."
+            #searchInput
+            (input)="onSearch(searchInput.value)"
+          />
+        </div>
+
+        <select
+          [value]="selectedClass"
+          (change)="onClassChange($any($event.target).value)">
+          <option value="All">All Classes</option>
+          @for (className of classes; track className) {
+            <option [value]="className">{{ className }}</option>
+          }
+        </select>
+
+        <select
+          [value]="selectedStatus"
+          (change)="onStatusChange($any($event.target).value)">
+          <option value="All">All Status</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+          <option value="Pending">Pending</option>
+        </select>
+
+      </div>
+
+      <!-- Table -->
+      <div class="table-responsive">
+
+        <table>
+          <thead>
+  <tr>
+    <th>Admission No.</th>
+    <th>Student Name</th>
+    <th>Email</th>
+    <th>Phone</th>
+    <th>Class</th>
+    <th>Admission Date</th>
+    <th>Status</th>
+    <th>Actions</th>
+  </tr>
+</thead>
+
+         <tbody colspan="8" >
+  @for (student of paginatedStudents; track student.id) {
+    <tr>
+      <td>{{ student.admissionNumber }}</td>
+
+      <td>
+        {{ student.firstName }} {{ student.lastName }}
+      </td>
+
+      <td>{{ student.email }}</td>
+
+      <td>{{ student.phone }}</td>
+
+      <td>{{ student.className }} - {{ student.section }}</td>
+
+      <td>{{ student.admissionDate | date }}</td>
+
+      <td>
+        <span class="status-badge">
+          {{ student.status }}
+        </span>
+      </td>
+
+      <!-- Add Actions column here -->
+      <td>
+        <div class="action-buttons">
+
+          <button
+            type="button"
+            title="View Student"
+            (click)="viewStudent(student.id)">
+            <mat-icon>visibility</mat-icon>
+          </button>
+
+          <button
+            type="button"
+            title="Edit Student"
+            (click)="editStudent(student.id)">
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <button
+            type="button"
+            title="Delete Student"
+            class="delete-action"
+            (click)="deleteStudent(student.id)">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+
+        </div>
+      </td>
+    </tr>
+  }
+</tbody>
+        </table>
+
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+
+        <span>
+          Showing {{ startRecord }}–{{ endRecord }}
+          of {{ filteredStudents.length }} students
+        </span>
+
+        <div class="pagination-actions">
+          <button
+            mat-stroked-button
+            (click)="previousPage()"
+            [disabled]="currentPage === 1">
+            <mat-icon>chevron_left</mat-icon>
+            Previous
+          </button>
+
+          <span class="page-number">
+            {{ currentPage }} / {{ totalPages }}
+          </span>
+
+          <button
+            mat-stroked-button
+            (click)="nextPage()"
+            [disabled]="currentPage === totalPages">
+            Next
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+}
